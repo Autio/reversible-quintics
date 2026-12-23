@@ -39,7 +39,8 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          lake env lean --trust=0 Witness.lean | tee witness-report.txt
+          lake env lean --trust=0 -o .lake/build/lib/lean/Witness.olean Witness.lean | tee witness-report.txt
+          lake env lean --trust=0 Nests.lean | tee -a witness-report.txt
           if grep -F 'sorryAx' witness-report.txt; then exit 1; fi
           python3 - <<'PY'
           from pathlib import Path
@@ -49,7 +50,8 @@ jobs:
           for name in ("example16_eq", "shi_decomposition", "example16_count", "left_injective",
                        "shi_staircase", "shi_four_interval", "shi_intervals", "square_spectrum",
                        "fourth_dips", "marked_decomposition", "high_cut", "low_cut",
-                       "inner_intervals", "mate_x", "paired_sweep"):
+                       "inner_intervals", "mate_x", "paired_sweep",
+                       "branch_nest_iff", "mark_lift", "paired_profiles"):
               tag = f"'ReversibleQuintics.{name}'"
               if f"{tag} does not depend on any axioms" in report:
                   continue
