@@ -4,7 +4,9 @@
 
 There are two questions here. How many limit cycles can a quintic system with two reversing reflections have? And how many different ways can those cycles be nested?
 
-For the first question, [the Lean proof](Transfer.lean) counts the cycles after the coordinate axes have been fixed and the field has been written in the form in §3. The [example at the end](#one-parameter-gives-every-total) shows how the count changes when just one offset varies. [The paired cuts](#both-kinds-of-twelve-with-a-single-parameter) give a second proof of realization. Lean checks the seven groupings for the square construction. The argument for arbitrary axes in §2 and the coordinate normalization in §3 still need to be formalized. The [verification guide](VERIFICATION.md) lists the precise statements.
+For perpendicular axes the [Lean proof](AffineAxes.lean) starts with two pointwise identities on the velocities of a polynomial field. It derives the square form, transfers the count through the change of coordinates and checks the seven groupings by enclosed equilibrium in those coordinates. The step that forces an arbitrary pair of mirrors to be perpendicular in degree five remains a written proof. See [the verification guide](VERIFICATION.md) for precise statements.
+
+The [companion paper](mirrors.pdf) gives a second argument for the right angle and follows the other angles into higher degrees. For three equally spaced mirrors the first possible degree is six. At that degree there can be only zero or six cycles.
 
 ## Statement
 
@@ -54,6 +56,8 @@ Take the perpendicular axes to be the coordinate axes. The two identities force 
 \dot x=yP(x^2,y^2),\qquad \dot y=xQ(x^2,y^2),\qquad
 \deg P,\deg Q\le 2.
 ```
+
+To extract $P$ directly from the first component $f$, take a quarter of $f(x,y)+f(-x,y)-f(x,-y)-f(-x,-y)$. It equals $f$ by the two velocity identities. Applied term by term, it kills all monomials except those even in $x$ and odd in $y$. Dividing these by $y$ and halving the remaining exponents gives $P$. Interchange the parities to get $Q$. This argument works even with an input degree ceiling of six. In general [Parity.reduce](NormalForm.lean) takes degree at most $2n+2$ to degree at most $n$.
 
 Every field of this form has the stated reversibilities. Write $V=(P,Q)$. In each open quadrant the map $S(x,y)=(x^2,y^2)$ is a diffeomorphism onto $U=(0,\infty)^2$ and
 

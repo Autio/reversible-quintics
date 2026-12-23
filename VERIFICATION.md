@@ -11,12 +11,12 @@ For the two ways of getting twelve and the full list of seven groupings, see [st
 | Claim | Current evidence | Remaining work |
 | --- | --- | --- |
 | Quadratic sharp bound, attainment, distribution | Upstream [Solution.lean](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/Solution.lean), theorem `QuadraticODE.Palomar.bound` | Independent review of the upstream statement |
-| Allowed monomials, reversibility, time scaling and divergence | Lean exponent correspondence and support. SymPy polynomial identities in 12 free coefficients and two offsets | Lift parity to the polynomial identity and normalize coordinates |
-| Axis avoidance | [Lean proof of axisAvoidance](Axis.lean) | Extend from the square family to arbitrary reversing lines |
+| Polynomial form and change of coordinates | [Parity projection](NormalForm.lean) and [arbitrary affine frames](AffineAxes.lean) | Independent check of the reflection convention |
+| Axis avoidance | [Lean proof of Axis.avoids](Axis.lean) for a single coordinate mirror and a continuously differentiable field | Geometric argument for general arrangements in the companion note |
 | Angle obstruction | Written proof, §2 | Formalize reflection action, degree, Hamiltonian case and flux argument |
 | Quadrant correspondence | [Lean proof of branchTransfer](Transfer.lean) with strong isolation | Independent audit of the statement |
 | Sharp bound and attainment in square coordinates | [Unconditional theorem sharp_square_bound](ReversibleQuintics.lean) and [fresh replay](https://github.com/Autio/reversible-quintics/actions/runs/51319683149) | Independent audit of scope |
-| Seven groupings by enclosed equilibrium | [Proof of the upper restriction, all seven realizations and the paired intervals](Nests.lean) | The statement concerns the square construction. The reduction from arbitrary axes remains on paper. |
+| Seven groupings by enclosed equilibrium | [Proof of the upper restriction, all seven realizations and the paired intervals](Nests.lean) | Step 6 covers fixed simultaneous affine images of the two coordinate reflections. The angle obstruction remains on paper. |
 | Explicit example | [Lean proof of example16_eq and example16_count](Witness.lean) including the four enclosures | Independent comparison with the printed field |
 | One varying offset | [Lean proof of shi_staircase, shi_intervals and square_spectrum](Witness.lean) | The four numerical thresholds are unspecified |
 
@@ -122,7 +122,42 @@ lake env lean --trust=0 Nests.lean
 | `square_profiles` | Every quadratic field and both offsets are allowed. Each quadrant splits into at most two groups of sizes at most three and one, sorted by size. |
 | `all_seven`, `universal_sweep` | Every allowed grouping occurs on an interval in the same polynomial family. |
 
-In `profile`, two cycles belong together when they enclose the same equilibrium. The theorem says nothing about stability or the paths of separatrices. It also leaves the passage from two arbitrary reflecting lines to this coordinate system outside Lean.
+In `profile`, two cycles belong together when they enclose the same equilibrium. The theorem says nothing about stability or the paths of separatrices. See step 6 for the change of frame.
+
+### 6. Starting from the reflections
+
+A field can be given in the original coordinates without a square formula. In [AffineAxes.lean](AffineAxes.lean), choose a point $p$ and an invertible linear map $A$. Conjugate both coordinate flips by the same map $z\mapsto p+Az$. The hypothesis `reversesIn` is the pointwise reversing identity for these two involutions. Orthogonal $A$ gives ordinary perpendicular mirrors. A general $A$ also allows oblique reflections that are affine images of this pair. This says nothing about a pair of obliquely intersecting **Euclidean** mirrors.
+
+After step 5, run
+
+```sh
+lake env lean --trust=0 -o .lake/build/lib/lean/Nests.olean Nests.lean
+lake env lean --trust=0 -o .lake/build/lib/lean/NormalForm.olean NormalForm.lean
+lake env lean --trust=0 AffineAxes.lean
+```
+
+[Proof run](https://github.com/Autio/reversible-quintics/actions/runs/51357793576) · [Axiom reports](checks/frames.txt)
+
+* [Parity.reduce](NormalForm.lean) extracts a field of degree at most $n$ from one of degree at most $2n+2$. It averages the velocity at the four reflected inputs with the appropriate signs. `even_drop` reconstructs a field of degree at most $2n+1$.
+* `FrameTransfer.same_count` transports isolated periodic images in both directions. The open neighbourhood used to define isolation moves with the curve.
+* `affine_profiles` counts cycles in the original plane. It groups them by enclosed equilibrium after passing to the specified frame. `affine_realization` puts every allowed grouping into any fixed frame for a whole parameter interval with rational endpoints.
+* `sharp_in_every_frame` proves the upper bound of sixteen at degree at most six and exhibits a field of degree at most five attaining it for that same pair of reflections.
+
+### 7. More than two mirrors
+
+The [companion note](mirrors.pdf) treats $m$ equally spaced Euclidean mirrors through one point. After step 3 run
+
+```sh
+lake env lean --trust=0 Dihedral.lean
+python scripts/check_mirrors.py
+node scripts/check-atlas.mjs
+```
+
+[Dihedral.lean](Dihedral.lean) writes $m=k+1$. The theorem `Mirrors.reversing` checks the reversing identity for the constructed field, `Mirrors.projection` checks the derivative of both invariant coordinates and the common time factor, and `Mirrors.lienard` checks the derivative after replacing the second coordinate with the first velocity.
+
+The polynomial factorization in the opposite direction, global orbit correspondence for general $m$, degree threshold, small-cycle existence proof and use of the Liénard uniqueness theorems are written arguments. The six-cycle conclusion depends on those steps. The theorem about perpendicular axes does not depend on this companion argument.
+
+[Symbolic checks](scripts/check_mirrors.py) compare dimensions for $2\le m\le40$ through degree $4m$, verify both lift columns and the Jacobian for $2\le m\le10$, and integrate the return coefficients on page 3. See [the recorded output](checks/mirrors.txt). The numerical diagram uses a fourth-order Runge–Kutta return map at $\mu=-0.01$. The drawing test halves the step size, checks closure at a finer resolution and checks every plotted vertex against its sector. The proof does not certify that specific numerical parameter.
 
 ## Where a second reading would help
 

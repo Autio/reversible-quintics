@@ -1,0 +1,11 @@
+m= 2   example degree  5   sectors  4
+m= 3   example degree  6   sectors  6
+m= 4   example degree  7   sectors  8
+m= 5   example degree  9   sectors 10
+m= 6   example degree 11   sectors 12
+m= 7   example degree 13   sectors 14
+m= 8   example degree 15   sectors 16
+m= 9   example degree 17   sectors 18
+m=10   example degree 19   sectors 20
+Return displacement: pi*mu*r + (pi/4)*r^3 to leading orders.
+Dimensions agree through m=40, 0 <= d <= 4m. No orbit simulation.

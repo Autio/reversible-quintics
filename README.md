@@ -10,6 +10,8 @@ Start with the line all the way to the left. Each time it touches a new loop, th
 
 The orange dots show what happens at contact. We know the order of the four drops. We don’t know their exact positions, so the spacing in the picture is arbitrary.
 
+[What if we add a third mirror?](#what-happens-if-we-add-a-third-mirror) A new four-page note follows the question into degree six.
+
 ## Where the four copies come from
 
 Start with a quadratic system $\dot u=P(u,v)$, $\dot v=Q(u,v)$ that has four limit cycles. A limit cycle is a nonconstant closed orbit with a neighborhood that no other closed orbit enters. We count the curve once, whichever way it runs.
@@ -68,7 +70,19 @@ There’s a second question about how the loops sit inside one another. Try swit
 
 ![Seven groupings of cycles by enclosed equilibrium](figures/atlas.svg)
 
-The [research note](NOTE.md) argues that these seven pictures exhaust the possibilities for planar polynomial fields of degree at most five with two reversing reflections. Lean checks the seven groupings by enclosed equilibrium for the square construction. The steps from arbitrary reflecting lines to perpendicular axes and from symmetry to the polynomial form are still on paper.
+What if we start with the two reflections and no formula? [NormalForm.lean](NormalForm.lean) gets the formula from the way the velocities change sign. [AffineAxes.lean](AffineAxes.lean) lets us put the two perpendicular mirrors anywhere in the plane. Lean checks the bound and the seven groupings in these coordinates. The [argument that rules out other angles for a quintic](NOTE.md#2-two-axes-must-be-perpendicular-if-a-limit-cycle-exists) is still on paper.
+
+## What happens if we add a third mirror?
+
+A quintic loses every limit cycle. Raise the degree to six, and a field with three equally spaced reversing lines can have a limit cycle again. **If it has one, it has exactly six.** The mirrors give the first six copies. To see why there’s no room for a seventh, we use a classical uniqueness theorem for Liénard equations.
+
+[Try changing the number of mirrors](https://autio.github.io/ai-science/reversible-quintics/#six) or read the [four-page companion note](mirrors.pdf). For $m$ equally spaced reversing lines through a point, $m\ge 2$, the proposed least degree for a limit cycle is
+
+$$d_{\min}(m)=\max(2m-1,m+3).$$
+
+At degree seven with four prescribed lines, the possible counts are zero and eight. For larger $m$ the formula gives the first degree at which cycles occur. It leaves the maximum count open.
+
+The six-cycle argument works independently of the quadratic bound. [Dihedral.lean](Dihedral.lean) checks the reflections, the change of time and the substitution that produces the Liénard equation. The proof of the threshold and the six-cycle conclusion still needs independent review. [Here are the exact limits of the checks](VERIFICATION.md#7-more-than-two-mirrors).
 
 ## Where to find each proof
 
@@ -77,6 +91,7 @@ The [research note](NOTE.md) argues that these seven pictures exhaust the possib
 | Why a crossing orbit can’t be isolated | [Axis.lean](Axis.lean) |
 | What happens to time in each quadrant | [Clock.lean](Clock.lean) and [Branches.lean](Branches.lean) |
 | Why a nearby orbit can’t spoil isolation by leaving the quadrant | [LocalIsolation.lean](LocalIsolation.lean) and [Transfer.lean](Transfer.lean) |
+| How two reflections force the polynomial form | [NormalForm.lean](NormalForm.lean) and [AffineAxes.lean](AffineAxes.lean) |
 | Why sixteen is the best possible bound | [SquareReduction.lean](SquareReduction.lean) and [ReversibleQuintics.lean](ReversibleQuintics.lean) |
 | The exact example and the four distinct transitions | [Witness.lean](Witness.lean), especially `left_injective`, `shi_staircase` and `shi_intervals` |
 | Why the same family gives all seven groupings | [Nests.lean](Nests.lean), especially `paired_profiles`, `square_profiles` and `universal_sweep` · [Lean run](https://github.com/Autio/reversible-quintics/actions/runs/51348545685) |

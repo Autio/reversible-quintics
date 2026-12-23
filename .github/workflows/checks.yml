@@ -12,6 +12,8 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: python scripts/atlas.py
+      - run: python scripts/check_mirrors.py > mirrors.txt
+      - run: diff -u checks/mirrors.txt mirrors.txt
       - run: git diff --exit-code -- figures/atlas.svg
       - run: python scripts/check.py > actual.txt
       - run: diff -u checks/results.txt actual.txt
