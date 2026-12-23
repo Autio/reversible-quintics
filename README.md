@@ -2,6 +2,8 @@
 
 **Research draft · v0.1 · 23 December 2026**
 
+**Sixteen is the sharp maximum for the square family below.** [Lean verified the full proof](https://github.com/Autio/reversible-quintics/actions/runs/51319683149), showing both that some field attains sixteen and that no field in this family can exceed it. Each qualifying quadratic cycle gives one copy per quadrant, and these copies account for every limit cycle. The broader classification remains a research draft.
+
 [![Exact polynomial and pattern checks](https://github.com/Autio/reversible-quintics/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Autio/reversible-quintics/actions/workflows/checks.yml) [![Conditional reduction](https://github.com/Autio/reversible-quintics/actions/workflows/reduction.yml/badge.svg?branch=main)](https://github.com/Autio/reversible-quintics/actions/workflows/reduction.yml)
 
 [Interactive atlas](https://autio.github.io/ai-science/reversible-quintics/) · [Four-page paper](paper.pdf) · [Proof and sources](NOTE.md) · [Lean arithmetic](FiniteCases.lean) · [Square reduction](SquareReduction.lean) · [Verification status](VERIFICATION.md) · [Rational coefficients](checks/coefficients.json)
@@ -62,7 +64,7 @@ Here an isolated periodic orbit must have an open neighborhood meeting no other 
 | [LocalIsolation.lean](LocalIsolation.lean) | A closed set that locally follows the quadratic flow near an isolated cycle cannot approach it arbitrarily closely without touching it. |
 | [Transfer.lean](Transfer.lean) | Both directions of isolation transfer, the count formula and the deduction of the sharp bound from the quadratic claim. |
 
-[Inspect the Lean run](https://github.com/Autio/reversible-quintics/actions/runs/51319125130). The analytic proofs use the upstream definitions and return-section results. [ReversibleQuintics.lean](ReversibleQuintics.lean) imports the full upstream proof to supply `Palomar.bound`. Its [end-to-end build](https://github.com/Autio/reversible-quintics/actions/workflows/lean.yml) is separate. The arbitrary-angle argument, geometric realization of the cuts and the enclosures for the specific rational witness remain written arguments. See the [verification guide](VERIFICATION.md).
+[Inspect the Lean run](https://github.com/Autio/reversible-quintics/actions/runs/51319125130). The analytic proofs use the upstream definitions and return-section results. [ReversibleQuintics.lean](ReversibleQuintics.lean) imports the full upstream proof to supply `Palomar.bound`. The [end-to-end replay](https://github.com/Autio/reversible-quintics/actions/runs/51319683149) checked `sharp_square_bound` with no remaining hypotheses. See the [axiom report](checks/lean.txt). The arbitrary-angle argument, geometric realization of the cuts and the enclosures for the specific rational witness remain written arguments. See the [verification guide](VERIFICATION.md).
 
 ## Review requested
 
