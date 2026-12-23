@@ -449,6 +449,167 @@ theorem low_cut {B : Orbit} (hB : outerMark B) (hall : cycles Shi.field.eval = i
       change d < w.2
       linarith [hi.1.2.2 w hw]
 
+
+/-- Clamp a cut to the short window in which B always survives.
+    A nonempty selection contains B, since B is the rightmost curve. -/
+private theorem window {B : Orbit} (hB : outerMark B)
+    (hall : cycles Shi.field.eval = insert B innerThree)
+    {q : ℝ} (hn : (selected q).Nonempty) :
+    ∃ c : ℝ, -1 ≤ c ∧ c < 2/100 ∧ selected c = selected q := by
+  have hb : B ∈ cycles Shi.field.eval := hall.symm.subset (mem_insert _ _)
+  have he : 2/100 < leftEdge B := by
+    obtain ⟨z,hz,ez,_,_⟩ := left_point hb
+    rw [← ez]
+    linarith [(hB.1 z hz).1]
+  have small (C : Orbit) (hC : C ∈ cycles Shi.field.eval) (hi : C ∈ innerThree) :
+      leftEdge C < 1/100 := by
+    obtain ⟨z,hz,ez,_,_⟩ := left_point hC
+    rw [← ez]
+    exact (abs_lt.mp (hi.1.2 z hz).1).2
+  have hq : q < leftEdge B := by
+    obtain ⟨C,hC,h⟩ := hn
+    rcases mem_insert_iff.mp (hall.subset hC) with hcb | hi
+    · exact hcb ▸ h
+    · exact h.trans ((small C hC hi).trans (lt_trans (by norm_num) he))
+  refine ⟨max (-1) (min q (1/100)), le_max_left _ _,
+    max_lt (by norm_num) ((min_le_right _ _).trans_lt (by norm_num)), ?_⟩
+  ext C
+  constructor
+  · rintro ⟨hc,hh⟩
+    refine ⟨hc,?_⟩
+    rcases mem_insert_iff.mp (hall.subset hc) with hcb | hi
+    · rw [hcb]; exact hq
+    · exact (min_lt_iff.mp ((le_max_right _ _).trans_lt hh)).resolve_right
+        (small C hc hi).not_gt
+  · rintro ⟨hc,h⟩
+    have h1 := shi_visible.symm.subset hc
+    rw [shi_cut] at h1
+    exact ⟨hc,max_lt h1.2 ((min_le_left _ _).trans_lt h)⟩
+
+/-- All four sizes of the small nest occur on intervals of positive length.
+    The actual selection stays fixed on each such interval. -/
+theorem inner_intervals (n : ℕ) (hn : n ≤ 3) :
+    ∃ a b : ℝ, -1 ≤ a ∧ a < b ∧ b ≤ 2/100 ∧
+      ∃ S : Set Orbit, S ⊆ innerThree ∧ S.encard = ↑n ∧
+        ∀ c ∈ Icc a b, smallAt c = S := by
+  obtain ⟨B,hB,hout,hall⟩ := marked_decomposition
+  obtain ⟨q,hq⟩ := selected_count (n+1) (by omega)
+  obtain ⟨a,ha,ha',hea⟩ := window hB hall (q := (q:ℝ))
+    (encard_pos.mp (by rw [hq]; positivity))
+  have hs : (selected a).encard = ↑(n+1 : ℕ) := by rw [hea,hq]
+  have he : selected a = insert B (smallAt a) := by
+    have h := low_cut hB hall ha'.le (le_refl (-20000001))
+    rw [shi_cut] at h
+    exact h
+  have hmem : {B} ⊆ selected a := by rw [he]; exact singleton_subset_iff.mpr (mem_insert _ _)
+  have hdiff : smallAt a = selected a \ {B} := by
+    rw [he]
+    ext C
+    constructor
+    · intro hc
+      exact ⟨mem_insert_of_mem _ hc,fun eq => hout ((mem_singleton_iff.mp eq) ▸ hc.1)⟩
+    · rintro ⟨hc,hnc⟩
+      exact (mem_insert_iff.mp hc).resolve_left (fun h => hnc (mem_singleton_iff.mpr h))
+  have hf := finite_of_encard_eq_coe hs
+  obtain ⟨b,hb,hgap⟩ := rational_gap (hf.image leftEdge) a (by
+    rintro _ ⟨C,hC,rfl⟩
+    exact hC.2)
+  refine ⟨a,min (b:ℝ) (2/100),ha,lt_min hb ha',min_le_right _ _,smallAt a,
+    fun _ h => h.1,?_,?_⟩
+  · rw [hdiff,encard_sdiff hmem (finite_singleton B),hs,encard_singleton]
+    have hsub := (ENat.natCast_sub (n+1) 1).symm
+    rw [Nat.add_sub_cancel] at hsub
+    simpa only [Nat.cast_one] using hsub
+  · intro c hc
+    refine Subset.antisymm (fun _ h => ⟨h.1,hc.1.trans_lt h.2⟩) ?_
+    intro C hC
+    have h : C ∈ selected a := he.symm.subset (mem_insert_of_mem _ hC)
+    exact ⟨hC.1,(hc.2.trans (min_le_left _ _)).trans_lt (hgap _ (mem_image_of_mem _ h))⟩
+
+
+/-! ## A single parabola through all eight marked selections
+
+At t and at -20000002-t, the vertical line is in exactly the same place.
+The two horizontal lines are on opposite sides of the fourth loop's minimum.
+-/
+
+def sweepX (t : ℝ) : ℝ := t * (20000002 + t)
+def sweepOffset (t : ℝ) : Point := (sweepX t, t - 1/200000)
+def sweep (t : ℝ) : VF := pull (sweepOffset t) Shi.field.eval
+def mate (t : ℝ) : ℝ := -20000002 - t
+
+theorem mate_x (t : ℝ) : sweepX (mate t) = sweepX t := by
+  unfold sweepX mate
+  ring
+
+private theorem sweep_window {a b : ℝ} (ha : -1 ≤ a) (hab : a < b) (hb : b ≤ 2/100) :
+    ∃ p q : ℚ, p < q ∧ ∀ t ∈ Icc (p:ℝ) (q:ℝ),
+      t ∈ Icc (-(1/1000000 : ℝ)) (1/1000000) ∧ sweepX t ∈ Icc a b := by
+  let l : ℝ := -(1/1000000)
+  let r : ℝ := 1/1000000
+  have hlr : l ≤ r := by norm_num [l,r]
+  have hl : sweepX l ≤ a := (show sweepX l ≤ -1 by norm_num [sweepX,l]).trans ha
+  have hr : b ≤ sweepX r := hb.trans (by norm_num [sweepX,r])
+  have hc : Continuous sweepX := by unfold sweepX; fun_prop
+  have hmono : MonotoneOn sweepX (Icc l r) := by
+    intro x hx y hy hxy
+    have hp : 0 ≤ 20000002 + x + y := by
+      have h := hx.1
+      dsimp [l] at h
+      linarith
+    unfold sweepX
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hxy) hp]
+  obtain ⟨x,hx,ex⟩ := intermediate_value_Icc hlr hc.continuousOn
+    (show a ∈ Icc (sweepX l) (sweepX r) from ⟨hl,hab.le.trans hr⟩)
+  obtain ⟨y,hy,ey⟩ := intermediate_value_Icc hlr hc.continuousOn
+    (show b ∈ Icc (sweepX l) (sweepX r) from ⟨hl.trans hab.le,hr⟩)
+  have hxy : x < y := by
+    by_contra! h
+    have hh := hmono hy hx h
+    rw [ey,ex] at hh
+    exact hab.not_ge hh
+  obtain ⟨p,hxp,hpy⟩ := exists_rat_btwn hxy
+  obtain ⟨q,hpq,hqy⟩ := exists_rat_btwn hpy
+  refine ⟨p,q,by exact_mod_cast hpq,?_⟩
+  intro t ht
+  have hxt := hxp.le.trans ht.1
+  have hty := ht.2.trans hqy.le
+  have hm : t ∈ Icc l r := ⟨hx.1.trans hxt,hty.trans hy.2⟩
+  rw [← ex,← ey]
+  exact ⟨hm,hmono hx hm hxt,hmono hm hy hty⟩
+
+/-- At paired parameter values the same n origin cycles survive. Exactly one
+    of the two cuts also admits the cycle surrounding (1,0). The selection,
+    not just its cardinality, persists on a rational interval. -/
+theorem paired_sweep :
+    ∃ B, outerMark B ∧ B ∉ innerThree ∧
+      ∀ n : ℕ, n ≤ 3 → ∃ (S : Set Orbit) (p q : ℚ),
+        S ⊆ innerThree ∧ S.encard = ↑n ∧ p < q ∧ ∀ t ∈ Icc (p:ℝ) (q:ℝ),
+          visible (sweepOffset t) Shi.field.eval = S ∧
+          visible (sweepOffset (mate t)) Shi.field.eval = insert B S ∧
+          (cycles (sweep t)).encard = 4 * (n:ℕ∞) ∧
+          (cycles (sweep (mate t))).encard = 4 * ((n:ℕ∞) + 1) := by
+  obtain ⟨B,hB,hout,hall⟩ := marked_decomposition
+  refine ⟨B,hB,hout,?_⟩
+  intro n hn
+  obtain ⟨a,b,ha,hab,hb,S,hS,hnS,hfix⟩ := inner_intervals n hn
+  obtain ⟨p,q,hpq,hw⟩ := sweep_window ha hab hb
+  refine ⟨S,p,q,hS,hnS,hpq,?_⟩
+  intro t ht
+  obtain ⟨⟨ht1,ht2⟩,hx⟩ := hw t ht
+  have hi : visible (sweepOffset t) Shi.field.eval = S :=
+    (high_cut (c := sweepX t) (d := t - 1/200000) (by constructor <;> linarith)).trans (hfix _ hx)
+  have lo : visible (sweepOffset (mate t)) Shi.field.eval = insert B S := by
+    rw [sweepOffset,mate_x,low_cut hB hall (hx.2.trans hb) (by unfold mate; linarith),hfix _ hx]
+  have hnot : B ∉ S := fun h => hout (hS h)
+  refine ⟨hi,lo,?_,?_⟩
+  · rw [sweep,exact_count _ _ shi_quadratic,hi,hnS]
+  · rw [sweep,exact_count _ _ shi_quadratic,lo,encard_insert_of_notMem hnot,hnS]
+
+#print axioms inner_intervals
+#print axioms mate_x
+#print axioms paired_sweep
+
 #print axioms fourth_dips
 #print axioms marked_decomposition
 #print axioms high_cut
