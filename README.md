@@ -12,7 +12,11 @@
 | $1/100\le c\le 2/100$ | 4 |
 | All real offsets together | 0, 4, 8, 12, 16 |
 
-The proof establishes the existence of the four thresholds without computing their precise values. The interactive diagram shows the order of the transitions.
+[![As the offset increases, the number of limit cycles falls from 16 to 12, 8, 4 and 0. At each threshold the lower count applies. Positions are schematic.](figures/counts.png)](https://autio.github.io/ai-science/reversible-quintics/#cut)
+
+The proof establishes the existence of the four thresholds without computing their precise values. Each orange dot marks the count at contact.
+
+**[Have you seen this theorem before?](https://github.com/Autio/reversible-quintics/issues/1)** The four-copy method is classical. We are looking for an earlier proof of the exact count for every offset, including contact, or of all five intervals in a single family. [See the prior work](NOTE.md#attribution-and-scope) · [Check the tagged Lean run](https://github.com/Autio/reversible-quintics/actions/runs/51336394634)
 
 [![Exact polynomial and pattern checks](https://github.com/Autio/reversible-quintics/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Autio/reversible-quintics/actions/workflows/checks.yml) [![Conditional reduction](https://github.com/Autio/reversible-quintics/actions/workflows/reduction.yml/badge.svg?branch=main)](https://github.com/Autio/reversible-quintics/actions/workflows/reduction.yml)
 
