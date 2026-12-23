@@ -25,11 +25,11 @@ def pull (a : Point) (v : VF) (z : Point) : Point :=
 
 theorem reverseX (a : Point) (v : VF) (z : Point) :
     pull a v (-z.1,z.2) = ((pull a v z).1, -(pull a v z).2) := by
-  simp [pull, square, neg_sq]
+  simp [pull, square]
 
 theorem reverseY (a : Point) (v : VF) (z : Point) :
     pull a v (z.1,-z.2) = (-(pull a v z).1, (pull a v z).2) := by
-  simp [pull, square, neg_sq]
+  simp [pull, square]
 
 theorem projection (a : Point) (v : VF) {z : ℝ → Point} {t : ℝ}
     (h : HasDerivAt z (pull a v (z t)) t) :
@@ -42,7 +42,7 @@ theorem projection (a : Point) (v : VF) {z : ℝ → Point} {t : ℝ}
   have hx := (dx.pow 2).add_const a.1
   have hy := (dy.pow 2).add_const a.2
   convert! hx.prodMk hy using 1
-  all_goals first | rfl | (apply Prod.ext <;> simp [pull, square] <;> ring)
+  apply Prod.ext <;> simp [pull, square] <;> ring
 
 def visible (a : Point) (v : VF) : Set (Set Point) :=
   {C | C ∈ cycles v ∧ ∀ z ∈ C, a.1 < z.1 ∧ a.2 < z.2}
@@ -87,13 +87,15 @@ theorem projectsOnto {a : Point} {v : VF} {D : Set Point} (h : D ∈ visible a v
   have hs : z ∈ sector (i,j) := by
     cases i <;> cases j <;> simp [sector,z,xp,yp]
   have he : square a z = w := by
-    cases i <;> cases j <;> simp [square,z,neg_sq,xe,ye]
+    cases i <;> cases j <;> simp [square,z,xe,ye]
   have hm : square a z ∈ D := by rw [he]; exact hw
   exact ⟨z, ⟨hs,hm⟩, he⟩
 
 theorem distinct (a : Point) (v : VF) :
     InjOn (piece a) ((univ : Set SignPair) ×ˢ visible a v) := by
   rintro ⟨s,D⟩ ⟨_,hD⟩ ⟨t,E⟩ ⟨_,hE⟩ he
+  change D ∈ visible a v at hD
+  change E ∈ visible a v at hE
   have hd := projectsOnto hD s
   have heq : D = E := by rw [← hd, he, projectsOnto hE t]
   have hn : D.Nonempty := by
