@@ -23,5 +23,9 @@ jobs:
       - name: Kernel check
         shell: bash
         run: |
-          lake env lean --trust=0 Axis.lean | tee report
+          status=0
+          for file in Axis.lean Clock.lean Branches.lean; do
+            lake env lean --trust=0 "$file" | tee -a report || status=1
+          done
+          if test "$status" -ne 0; then exit 1; fi
           if grep -F 'sorryAx' report; then exit 1; fi

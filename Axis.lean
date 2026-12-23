@@ -229,7 +229,7 @@ theorem crossing (lip : LipschitzWith K F) {b : Bool} (hr : Rev b F) (hz : Sol F
   have hmid : coord b (z (u/2)) ≠ 0 := by
     intro hm
     have h := periods lip hr hz h0 hm 0
-    exact hu (by simpa [show 2*(u/2-0)=u by ring] using h)
+    exact hu (by simpa only [zero_add,show 2*(u/2-0)=u by ring] using h)
   have hmem : z (u/2) ∈ range z := mem_range_self _
   rw [window ht hp] at hmem
   obtain ⟨t,hh,he⟩ := hmem
@@ -245,13 +245,19 @@ def slide (b : Bool) (x : Point) (u : ℝ) : Point :=
 
 theorem nearby (b : Bool) {x : Point} (hx : coord b x = 0) (P : Point → Prop)
     (h : ∀ᶠ y in 𝓝 x, P y) : ∃ y, P y ∧ coord b y = 0 ∧ y ≠ x := by
-  have hc : Continuous (slide b x) := by cases b <;> simp [slide] <;> fun_prop
+  have hc : Continuous (slide b x) := by unfold slide; cases b <;> simp <;> fun_prop
   have h0 : slide b x 0 = x := by cases b <;> simp [slide]
   have hev : ∀ᶠ u in 𝓝 (0:ℝ), P (slide b x u) :=
     (hc.continuousAt.tendsto (x := 0)).eventually (by rwa [h0])
   obtain ⟨u,hu,hne⟩ := (hev.filter_mono nhdsWithin_le_nhds |>.and
     (self_mem_nhdsWithin : ∀ᶠ u in 𝓝[≠] (0:ℝ), u ≠ 0)).exists
-  refine ⟨_,hu,?_,?_⟩ <;> cases b <;> simp [coord,slide,hne] at hx ⊢ <;> assumption
+  change u ≠ 0 at hne
+  refine ⟨_,hu,?_,?_⟩
+  · cases b <;> exact hx
+  · intro he
+    have e1 := congrArg Prod.fst he
+    have e2 := congrArg Prod.snd he
+    cases b <;> simp [slide,hne] at e1 e2
 
 theorem coord_near {b : Bool} {x y : Point} {d : ℝ} (h : dist x y < d) :
     |coord b x - coord b y| < d := by
