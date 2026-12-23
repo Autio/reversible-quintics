@@ -208,4 +208,58 @@ theorem affine_profiles (p : Point) (A : BasisMap) {F : VF}
 #print axioms FrameTransfer.same_count
 #print axioms affine_profiles
 
+/-- Put a model back into the original plane by the inverse frame change. -/
+def place (p : Point) (A : BasisMap) (V : VF) : VF :=
+  inFrame (-(A.symm p)) A.symm V
+
+theorem placed (p : Point) (A : BasisMap) (V : VF) :
+    inFrame p A (place p A V) = V := by
+  funext z
+  change A.symm (A (V (-(A.symm p) + A.symm (p + A z)))) = V z
+  simp [map_add,← add_assoc]
+
+theorem place_rev (p : Point) (A : BasisMap) {V : VF} (hr : ∀ b, Rev b V) :
+    reversesIn p A (place p A V) := by
+  have he (z) : A.symm (place p A V (chart p A z)) = V z :=
+    congrFun (placed p A V) z
+  intro b x
+  obtain ⟨z,rfl⟩ := (chart p A).surjective x
+  apply A.symm.injective
+  simp only [Homeomorph.symm_apply_apply,he,map_neg,A.symm_apply_apply,hr b z]
+
+theorem model_degree (a : Point) : degreeLE 5 (pull a FourCycles.Shi.field.eval) := by
+  obtain ⟨p,q,hp,hq,h⟩ := shi_quadratic
+  have hv : degreeLE 2 FourCycles.Shi.field.eval :=
+    ⟨⟨p,hp,fun z => congrArg Prod.fst (h z)⟩,⟨q,hq,fun z => congrArg Prod.snd (h z)⟩⟩
+  exact Degree.raise_degree a hv
+
+/-- Even after the two mirrors have been fixed, a single family realizes
+every allowed grouping. The degree and total refer to the untransformed plane. -/
+theorem affine_realization (p : Point) (A : BasisMap) (n k : ℕ) (h : allowedProfile n k) :
+    ∃ a b : ℚ, a < b ∧ ∀ t ∈ Icc (a:ℝ) (b:ℝ),
+      let F := place p A (sweep t)
+      degreeLE 5 F ∧ reversesIn p A F ∧ profile (inFrame p A F) n k ∧
+        (cycles F).encard = 4 * ((n:ℕ∞) + (k:ℕ∞)) := by
+  obtain ⟨a,b,hab,hs⟩ := all_seven n k h
+  refine ⟨a,b,hab,?_⟩
+  intro t ht
+  obtain ⟨hprofile,hcount⟩ := hs t ht
+  refine ⟨frame_degree _ _ (model_degree (sweepOffset t)),place_rev _ _ (rev_pull _ _),?_,?_⟩
+  · rw [placed]
+    exact hprofile
+  · rw [FrameTransfer.same_count p A,placed]
+    exact hcount
+
+/-- Upper bound and witness with the same affine mirrors. -/
+theorem sharp_in_every_frame (p : Point) (A : BasisMap) :
+    (∀ F, degreeLE 6 F → reversesIn p A F → (cycles F).encard ≤ 16) ∧
+    ∃ F, degreeLE 5 F ∧ reversesIn p A F ∧ (cycles F).encard = 16 := by
+  refine ⟨fun _ hf hr => (affine_profiles p A hf hr).1,place p A example16,
+    frame_degree _ _ (model_degree (-1,-20000001)),place_rev _ _ (rev_pull _ _),?_⟩
+  rw [FrameTransfer.same_count p A,placed]
+  exact example16_count
+
+#print axioms affine_realization
+#print axioms sharp_in_every_frame
+
 end ReversibleQuintics

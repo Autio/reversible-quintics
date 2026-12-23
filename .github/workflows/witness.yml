@@ -46,7 +46,7 @@ jobs:
           lake env lean --trust=0 AffineAxes.lean | tee -a witness-report.txt || status=1
           lake env lean --trust=0 Dihedral.lean | tee mirrors-report.txt || status=1
           test "$status" = 0
-          if grep -F 'sorryAx' witness-report.txt; then exit 1; fi
+          if grep -F 'sorryAx' witness-report.txt mirrors-report.txt; then exit 1; fi
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -60,6 +60,7 @@ jobs:
                        "square_profiles", "all_seven", "universal_sweep", "explicit_pair",
                        "Parity.reduce", "normal_form", "perpendicular_profiles",
                        "even_drop", "frame_degree", "FrameTransfer.same_count", "affine_profiles",
+                       "affine_realization", "sharp_in_every_frame",
                        "Mirrors.reversing", "Mirrors.projection", "Mirrors.lienard"):
               tag = f"'ReversibleQuintics.{name}'"
               if f"{tag} does not depend on any axioms" in report:
