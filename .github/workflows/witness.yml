@@ -41,7 +41,8 @@ jobs:
           set -o pipefail
           lake env lean --trust=0 -o .lake/build/lib/lean/Witness.olean Witness.lean | tee witness-report.txt
           lake env lean --trust=0 -o .lake/build/lib/lean/Nests.olean Nests.lean | tee -a witness-report.txt
-          lake env lean --trust=0 NormalForm.lean | tee -a witness-report.txt
+          lake env lean --trust=0 -o .lake/build/lib/lean/NormalForm.olean NormalForm.lean | tee -a witness-report.txt
+          lake env lean --trust=0 AffineAxes.lean | tee -a witness-report.txt
           if grep -F 'sorryAx' witness-report.txt; then exit 1; fi
           python3 - <<'PY'
           from pathlib import Path
@@ -54,7 +55,8 @@ jobs:
                        "inner_intervals", "mate_x", "paired_sweep",
                        "branch_nest_iff", "mark_lift", "paired_profiles",
                        "square_profiles", "all_seven", "universal_sweep", "explicit_pair",
-                       "Parity.reduce", "normal_form", "perpendicular_profiles"):
+                       "Parity.reduce", "normal_form", "perpendicular_profiles",
+                       "even_drop", "frame_degree", "FrameTransfer.same_count", "affine_profiles"):
               tag = f"'ReversibleQuintics.{name}'"
               if f"{tag} does not depend on any axioms" in report:
                   continue

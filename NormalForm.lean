@@ -78,7 +78,7 @@ private theorem recover (b : Bool) (p : MP) (x y : ℝ) :
     _ = ∑ k ∈ p.support, part b
           (fun z => p.coeff k * (z.1^(k 0) * z.2^(k 1))) x y := by
       cases b <;> simp only [part,ite_true,Bool.false_eq_true,ite_false,expand,
-        Finset.sum_div,Finset.sum_add_distrib,Finset.sum_sub_distrib]
+        div_eq_mul_inv,← Finset.sum_mul,Finset.sum_add_distrib,Finset.sum_sub_distrib]
     _ = _ := by
       rw [lower,map_sum,Finset.mul_sum]
       apply Finset.sum_congr rfl
@@ -96,16 +96,18 @@ theorem reduce {F : VF} {n : ℕ} (hf : degreeLE (2*n+2) F) (hr : ∀ b, Rev b F
   have hx := hr true (x,y)
   have hy := hr false (x,y)
   have hd := hr true (x,-y)
-  simp [flip] at hx hy hd
+  simp [Axis.flip] at hx hy hd
+  have ep' : (fun z : Point => eval ![z.1,z.2] p) = (fun z => (F z).1) :=
+    funext fun z => (ep z).symm
+  have eq' : (fun z : Point => eval ![z.1,z.2] q) = (fun z => (F z).2) :=
+    funext fun z => (eq z).symm
   apply Prod.ext
   · have e := recover true p x y
-    simp only [part,ite_true,← ep] at e
-    simp [pull,square,V,← e,hx,hy,hd]
-    <;> ring
+    rw [ep'] at e
+    simp [pull,square,V,← e,part,hd,hx,hy] <;> ring
   · have e := recover false q x y
-    simp only [part,Bool.false_eq_true,ite_false,← eq] at e
-    simp [pull,square,V,← e,hx,hy,hd]
-    <;> ring
+    rw [eq'] at e
+    simp [pull,square,V,← e,part,hd,hx,hy] <;> ring
 end Parity
 
 theorem normal_form {F : VF} (hf : degreeLE 6 F) (hr : ∀ b, Rev b F) :
