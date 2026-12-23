@@ -51,7 +51,8 @@ jobs:
                        "shi_staircase", "shi_four_interval", "shi_intervals", "square_spectrum",
                        "fourth_dips", "marked_decomposition", "high_cut", "low_cut",
                        "inner_intervals", "mate_x", "paired_sweep",
-                       "branch_nest_iff", "mark_lift", "paired_profiles"):
+                       "branch_nest_iff", "mark_lift", "paired_profiles",
+                       "square_profiles", "all_seven", "universal_sweep", "explicit_pair"):
               tag = f"'ReversibleQuintics.{name}'"
               if f"{tag} does not depend on any axioms" in report:
                   continue
