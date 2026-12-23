@@ -28,7 +28,8 @@ theorem example16_eq (x y : ℝ) :
       let a : ℝ := 5 - 1/10^56
       let b : ℝ := 25 - 9*(1/10^56) + 8*(1/10^168)
       (y * (v*(1+v-b*u) - ν*u*(u-1)), x * (u*(u-1) + (ν+a*u)*v - 10*v^2)) := by
-  have hn : Shi.ν = -(1/10^336) := by norm_num [Shi.ν]
+  have hn : Shi.ν = -(1/10^336) := by
+    simp only [Shi.ν, ← pow_mul, Nat.reduceMul]
   simp only [example16, pull, square, Shi.eval, Shi.Y, Shi.X, hn, Shi.a, Shi.b,
     Shi.δ, Shi.ε, sub_eq_add_neg]
 
@@ -278,7 +279,7 @@ private theorem next_cut (c : ℝ) (n : ℕ) (hn : (selected c).encard = ↑(n+1
   have hp : (selected c).Nonempty := encard_pos.mp (by rw [hn]; positivity)
   obtain ⟨_,⟨C,hC,rfl⟩,hm⟩ :=
     (hf.image leftEdge).isCompact.exists_isMinOn (hp.image leftEdge) continuous_id.continuousOn
-  let T := selected c \\ {C}
+  let T := selected c \ {C}
   have ht : T.Finite := hf.subset sdiff_subset
   have habove : ∀ x ∈ leftEdge '' T, leftEdge C < x := by
     rintro _ ⟨D,hD,rfl⟩
@@ -297,7 +298,9 @@ private theorem next_cut (c : ℝ) (n : ℕ) (hn : (selected c).encard = ↑(n+1
     · intro hd
       exact ⟨hd.1.1,h2 _ (mem_image_of_mem _ hd)⟩
   refine ⟨d,hcd,?_⟩
-  rw [he,show T = selected c \\ {C} from rfl,encard_sdiff (singleton_subset_iff.mpr hC)
+  rw [he]
+  unfold T
+  rw [encard_sdiff (singleton_subset_iff.mpr hC)
     (finite_singleton C),hn,encard_singleton]
   have hsub := (ENat.natCast_sub (n+1) 1).symm
   rw [Nat.add_sub_cancel] at hsub
