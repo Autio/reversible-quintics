@@ -1,0 +1,43 @@
+name: Verify the rational quintic
+on:
+  push:
+    paths: ['*.lean', '.github/workflows/witness.yml', 'lakefile.toml', 'lean-toolchain']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned sources
+        run: |
+          lake update
+          lake exe cache get
+      - name: Restore pinned quadratic proof
+        uses: actions/cache/restore@v4
+        id: restore
+        with:
+          path: .lake/packages/fourCycles/.lake/build
+          key: solution-${{ runner.os }}-${{ hashFiles('lean-toolchain','lakefile.toml') }}
+      - name: Build the quadratic theorem
+        run: lake build +Solution
+      - name: Save pinned quadratic proof
+        if: steps.restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/packages/fourCycles/.lake/build
+          key: ${{ steps.restore.outputs.cache-primary-key }}
+      - name: Build the square transfer
+        run: lake build ReversibleQuintics
+      - name: Check the rational example
+        shell: bash
+        run: |
+          set -o pipefail
+          lake env lean --trust=0 Witness.lean | tee witness-report.txt
+          if grep -F 'sorryAx' witness-report.txt; then exit 1; fi

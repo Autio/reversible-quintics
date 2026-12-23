@@ -27,3 +27,6 @@ name = "LocalIsolation"
 
 [[lean_lib]]
 name = "Transfer"
+
+[[lean_lib]]
+name = "Witness"
