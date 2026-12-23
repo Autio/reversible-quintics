@@ -1,0 +1,27 @@
+name: Analytic proofs
+on:
+  push:
+    paths: ['Axis.lean', 'Branches.lean', 'Clock.lean', 'SquareReduction.lean', '.github/workflows/analysis.yml', 'lakefile.toml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build dependencies
+        run: |
+          lake update
+          lake exe cache get
+          lake build +FourCycles.PolynomialField +SquareReduction
+      - name: Kernel check
+        shell: bash
+        run: |
+          lake env lean --trust=0 Axis.lean | tee report
+          if grep -F 'sorryAx' report; then exit 1; fi
