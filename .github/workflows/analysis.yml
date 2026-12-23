@@ -37,8 +37,14 @@ jobs:
         shell: bash
         run: |
           status=0
-          for file in Axis Clock LocalIsolation Branches; do
+          for file in Axis Clock Branches LocalIsolation Transfer; do
             lake env lean --trust=0 -o ".lake/build/lib/lean/$file.olean" "$file.lean" | tee -a report || status=1
           done
-          if test "$status" -ne 0; then exit 1; fi
+          if test "$status" -ne 0; then
+            if ! test -f .lake/build/lib/lean/LocalIsolation.olean; then
+              { echo 'import Branches'; cat LocalIsolation.lean; tail -n +3 Transfer.lean; } > Diagnostic.lean
+              lake env lean --trust=0 Diagnostic.lean || true
+            fi
+            exit 1
+          fi
           if grep -F 'sorryAx' report; then exit 1; fi
