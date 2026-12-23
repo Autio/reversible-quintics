@@ -1,0 +1,28 @@
+Lean 4.35.0   c0a4f9cb407cfe3de6d3a7c9fc4210642014f479
+https://github.com/Autio/reversible-quintics/actions/runs/51348545685
+
+lake env lean --trust=0 -o .lake/build/lib/lean/Witness.olean Witness.lean
+lake env lean --trust=0 Nests.lean
+
+'ReversibleQuintics.example16_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.shi_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.example16_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.inner_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.mate_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.paired_sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.fourth_dips' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.marked_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.high_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.low_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.left_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.shi_staircase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.shi_four_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.shi_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.square_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.branch_nest_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.mark_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.paired_profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.square_profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.all_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.universal_sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReversibleQuintics.explicit_pair' depends on axioms: [propext, Classical.choice, Quot.sound]

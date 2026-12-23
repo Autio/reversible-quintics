@@ -4,7 +4,7 @@
 
 There are two questions here. How many limit cycles can a quintic system with two reversing reflections have? And how many different ways can those cycles be nested?
 
-For the first question, [the Lean proof](Transfer.lean) counts the cycles after the coordinate axes have been fixed and the field has been written in the form in §3. The [example at the end](#one-parameter-gives-every-total) shows how the count changes when just one offset varies. The argument for arbitrary axes in §2 and the geometry of the seven arrangements in §4 still need to be formalized. The [verification guide](VERIFICATION.md) lists the precise statements.
+For the first question, [the Lean proof](Transfer.lean) counts the cycles after the coordinate axes have been fixed and the field has been written in the form in §3. The [example at the end](#one-parameter-gives-every-total) shows how the count changes when just one offset varies. [The paired cuts](#both-kinds-of-twelve-with-a-single-parameter) give a second proof of realization. Lean checks the seven groupings for the square construction. The argument for arbitrary axes in §2 and the coordinate normalization in §3 still need to be formalized. The [verification guide](VERIFICATION.md) lists the precise statements.
 
 ## Statement
 
@@ -134,13 +134,56 @@ Since $24<b\le25$, the second factor is strictly greater than $73/100$. Thus $v=
 
 It follows that, in increasing order of $c$, the count is $16,12,8,4,0$. Each total holds on a nondegenerate closed interval with rational endpoints by density of the rationals. For example $c=-1$ gives sixteen, and throughout $[1/100,2/100]$ the separate cycle alone qualifies, giving four. Each rational offset gives rational coefficients. The $y^5$ coefficient in the first component is one for every $c$.
 
-Varying $c$ in this one family is enough for all five counts. To get both ways of arranging twelve cycles we used the second cut in §4 as well. The [slider](https://autio.github.io/ai-science/reversible-quintics/#cut) illustrates the order in which the loops meet the first cut. Its scale is arbitrary.
+Varying $c$ with the horizontal cut fixed is enough for all five counts. In §4 we used a second orientation to obtain both arrangements of twelve. Here is another way to do it. The [slider](https://autio.github.io/ai-science/reversible-quintics/#cut) illustrates the order in which the loops meet the first cut. Its scale is arbitrary.
+
+## Both kinds of twelve with a single parameter
+
+The two cuts in §4 give a fairly short way to draw the seven pictures. There is also a way to get all seven **without changing the axes or the underlying quadratic field**. It uses both offsets, linked by a polynomial in one variable.
+
+Set $M=20{,}000{,}002$ and keep the polynomials $P,Q$ from the rational example. Use
+
+```math
+c(t)=t(M+t),\qquad d(t)=t-1/200{,}000,\qquad
+u=x^2+c(t),\quad v=y^2+d(t).
+```
+
+The field is still $(yP(u,v),xQ(u,v))$. In particular, its first component has coefficient one on $y^5$. Every rational $t$ gives a quintic with rational coefficients.
+
+### A cut that misses just the separate loop
+
+Write $B$ for the quadratic cycle about $(1,0)$. The three cycles about zero have $|v|<10^{-6}$ by the annulus estimate. To find a point low down on $B$, take the downward ray from the equilibrium. Since $B$ surrounds $(1,0)$, it meets that ray at $(1,-s)$ for some $s>0$. At this point the inner ellipse in [Gerko’s trapping region](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/ShiPolygon.lean) gives
+
+```math
+24s^2\ge(1/10{,}000)^2,\qquad s>10^{-5}.
+```
+
+Thus **any** horizontal boundary $-10^{-5}\le d\le-10^{-6}$ excludes $B$ and clears all three small loops. A boundary $d\le-20{,}000{,}001$ clears all four. This is the content of `fourth_dips`, `high_cut` and `low_cut` in [Witness.lean](Witness.lean).
+
+### Why pair the parameter values?
+
+Take $t'=-M-t$. The identity $c(t')=(-M-t)(-t)=c(t)$ keeps the vertical line fixed. When $|t|\le10^{-6}$, the horizontal line $d(t)$ is in the first band and $d(t')$ in the second. On this window $c$ is strictly increasing. Its image contains $[-1,0.02]$. Restrict attention to that smaller range so the vertical line always clears $B$.
+
+The small loops have three distinct left edges in this range. Between them we can keep any number $n$ from zero through three, with the **same set** of loops throughout a closed interval of positive length. The intermediate value theorem and monotonicity pull each interval back to an interval of $t$. Choose two distinct rational endpoints in its interior. Reflecting the interval via $t\mapsto -M-t$ again gives rational endpoints.
+
+At $t$ the count is $4n$. At $t'$ it is $4(n+1)$. The small loops are exactly the same quadratic orbits at both settings. Their lifts in the plane need not coincide. For example $t=-10^{-7}$ keeps all three small loops and excludes $B$. The paired value keeps all four. The theorem `explicit_pair` checks this example in [Nests.lean](Nests.lean).
+
+### What the seven profiles mean
+
+For each quadrant, group its limit cycles by the equilibrium they surround. Here “surround” means the point lies in a bounded connected component of the complement. This is the definition in [1]. A group of size zero needs no equilibrium. Sort the two group sizes, larger first. [Nests.lean](Nests.lean) proves that every square construction has a profile $(n,k)$ with
+
+```math
+0\le k\le n\le3,\qquad k\le 1.
+```
+
+To justify the grouping, extend a chosen signed square root in each coordinate from the open box to the whole line using $\pm(\sqrt{x}-\sqrt{-x})$, with the real square root taken as zero for negative inputs. This gives a homeomorphism of the plane. It carries bounded complementary components to bounded components. Any point surrounded by a curve in the box is itself in the box, since the two negative coordinate rays from it meet the curve. There both multiplying coordinates are nonzero and the equilibrium condition transfers in both directions. Each quadratic cycle surrounds exactly one equilibrium by [1]. Hence the lifted cycle does too.
+
+Gerko’s nest alternatives give one group of size at most three and at most one other cycle. Removing loops by the two cuts preserves those bounds. Conversely the paired intervals realize $(n,0)$ and $(n,1)$ for every $0\le n\le3$. The singletons $(0,1)$ and $(1,0)$ agree after sorting, leaving seven profiles. The theorem `universal_sweep` matches each square pullback to an interval in this family with its count and profile. It does not assert topological conjugacy of the flows, classify stability or separatrices, or formalize the angle argument for arbitrary axes.
 
 ## Attribution and scope
 
 Christopher and Lloyd introduced the replication method in 1995. Kooij and Zegeling [2] give the two-axis system and the shifted square substitution. Li, Chan and Chung [5, Lemma 2] obtain four copies of existing cycles in a class of perturbed Hamiltonian systems for a sufficiently large shift. Eshkobilov, Kadyrov and Mamayusupov [4] study general replication bounds. Gerko [1] supplies the sharp quadratic bound, the equality case and a formalized four-cycle example.
 
-We have been looking for an earlier treatment of what happens as the shift varies through **all** real values. In particular, does an earlier paper give the count at contact and show that the four changes occur separately for the same example? A search of GitHub, arXiv, Hexagon and web-indexed papers through 23 December 2026 turned up no such statement. We may have missed one. [A reference would be welcome](https://github.com/Autio/reversible-quintics/issues/1).
+We are also looking for earlier work on realizing all seven groupings along one polynomial path of offsets. Our first question concerned what happens as a single shift varies through **all** real values. In particular, does an earlier paper give the count at contact and show that the four changes occur separately for the same example? A search of GitHub, arXiv, Hexagon and web-indexed papers through 23 December 2026 turned up no such statement. We may have missed one. [A reference would be welcome](https://github.com/Autio/reversible-quintics/issues/1).
 
 Petri Mikael Autio directed this project. OpenAI Codex developed the argument and prepared the text and formalization.
 

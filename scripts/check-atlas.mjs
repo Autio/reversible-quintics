@@ -36,3 +36,16 @@ for(const [x,n] of [[0,4],[52,4],[53,3],[88,3],[89,2],[123,2],[124,1],[314,1],[3
   assert.equal(ids.hint.textContent.startsWith('Exactly'),[53,89,124,315].includes(x));
 }
 console.log("PASS  five totals and all four touching cases in the schematic cut");
+
+for (let n=0;n<=3;n++) {
+  ids.howmany.value=String(n);
+  ids.howmany.select();
+  assert.equal(ids.howvalue.textContent,String(n));
+  for (let i=0;i<2;i++) {
+    assert.equal(ids['pairTotal'+i].textContent,(4*(n+i))+' cycles');
+    for(let j=0;j<3;j++)
+      assert.equal(ids['pairRing'+i+j].attrs.visibility,j<n?'visible':'hidden');
+    assert.equal(ids['pairDot'+i].attrs.visibility,n?'visible':'hidden');
+  }
+}
+console.log("PASS  four paired selections and their eight counts");

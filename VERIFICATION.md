@@ -4,6 +4,8 @@ If you want to check the drop from sixteen to twelve, start with [`shi_staircase
 
 For the upper bound of sixteen, the key distinction is between counting the copies and bounding the number of original cycles. The first step works for any quadratic field, before we use Gerko’s theorem. The second uses his bound of four.
 
+For the two ways of getting twelve and the full list of seven groupings, see [step 5](#5-seven-groupings-in-a-single-family).
+
 ## Which claims have been checked?
 
 | Claim | Current evidence | Remaining work |
@@ -14,7 +16,7 @@ For the upper bound of sixteen, the key distinction is between counting the copi
 | Angle obstruction | Written proof, §2 | Formalize reflection action, degree, Hamiltonian case and flux argument |
 | Quadrant correspondence | [Lean proof of branchTransfer](Transfer.lean) with strong isolation | Independent audit of the statement |
 | Sharp bound and attainment in square coordinates | [Unconditional theorem sharp_square_bound](ReversibleQuintics.lean) and [fresh replay](https://github.com/Autio/reversible-quintics/actions/runs/51319683149) | Independent audit of scope |
-| Seven patterns | Written proof in §4 and [Lean proof of the prefix arithmetic](FiniteCases.lean) | Formalize separation, strict nesting and the geometry of both cuts |
+| Seven groupings by enclosed equilibrium | [Proof of the upper restriction, all seven realizations and the paired intervals](Nests.lean) | The statement concerns the square construction. The reduction from arbitrary axes remains on paper. |
 | Explicit example | [Lean proof of example16_eq and example16_count](Witness.lean) including the four enclosures | Independent comparison with the printed field |
 | One varying offset | [Lean proof of shi_staircase, shi_intervals and square_spectrum](Witness.lean) | The four numerical thresholds are unspecified |
 
@@ -75,7 +77,7 @@ The dependency is Gerko's commit `01071278ca1967fa0933a0a9ba58d9a193069f71`. Its
 ReversibleQuintics.sharp_square_bound : ReversibleQuintics.SharpSquareBound
 ```
 
-The [recorded axiom report](checks/lean.txt) lists only `propext`, `Classical.choice` and `Quot.sound`. The result includes existence of a field attaining sixteen. The angle obstruction and geometric realization of all seven patterns remain separate questions for formal verification.
+The [recorded axiom report](checks/lean.txt) lists only `propext`, `Classical.choice` and `Quot.sound`. The result includes existence of a field attaining sixteen. For the stronger statement about enclosed equilibria, see step 5.
 
 ### 4. A rational example and a one-parameter family
 
@@ -99,6 +101,28 @@ The [v0.2.0 run](https://github.com/Autio/reversible-quintics/actions/runs/51336
 | `square_spectrum` | Every count in the square family occurs at some rational offset of the same field |
 
 The proof gives rational endpoints for each count by showing that suitable numbers exist. It doesn’t calculate all of them. The interval $[1/100,2/100]$ for four cycles is one we can write down. Only the horizontal shift varies, so the proof says nothing about changing the coefficients independently.
+
+### 5. Seven groupings in a single family
+
+After step 3 run these commands from the repository root. The first writes the checked module that the second imports.
+
+```sh
+lake env lean --trust=0 -o .lake/build/lib/lean/Witness.olean Witness.lean
+lake env lean --trust=0 Nests.lean
+```
+
+[Check the run](https://github.com/Autio/reversible-quintics/actions/runs/51348545685) · [Axiom reports](checks/nests.txt) · [Read the argument](NOTE.md#both-kinds-of-twelve-with-a-single-parameter)
+
+| Statement | What to look for |
+| --- | --- |
+| `fourth_dips`, `high_cut`, `low_cut` | A downward ray from the separate equilibrium reaches far enough below the three small cycles to separate them by a horizontal line. |
+| `paired_sweep` | At the two parameter values the selected sets differ by exactly the same fourth curve. This persists on intervals with rational endpoints. |
+| `branch_nest_iff`, `mark_lift` | A whole-plane homeomorphism extends each signed inverse branch. The proof uses bounded connected components and checks uniqueness of the enclosed equilibrium. |
+| `paired_profiles`, `explicit_pair` | Both ways of getting twelve occur. There is also a concrete pair giving twelve and sixteen. |
+| `square_profiles` | Every quadratic field and both offsets are allowed. Each quadrant splits into at most two groups of sizes at most three and one, sorted by size. |
+| `all_seven`, `universal_sweep` | Every allowed grouping occurs on an interval in the same polynomial family. |
+
+In `profile`, two cycles belong together when they enclose the same equilibrium. The theorem says nothing about stability or the paths of separatrices. It also leaves the passage from two arbitrary reflecting lines to this coordinate system outside Lean.
 
 ## Where a second reading would help
 

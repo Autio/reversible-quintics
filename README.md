@@ -1,10 +1,10 @@
 # Sixteen limit cycles in reversible quintics
 
-Take a differential equation with sixteen isolated closed orbits. Change one number until some of them disappear. How many are left after the first drop?
+Take a differential equation with sixteen isolated closed orbits. Slide a vertical line across the four loops in the [drawing](https://autio.github.io/ai-science/reversible-quintics/#cut). How many orbits are left after the first drop?
 
 For the equation here, the answer is **twelve**. The orbits come in groups of four, one copy in each quadrant. That explains why we lose at least four. It takes a little more work to see why we can’t lose eight at once.
 
-[Move the line in the diagram](https://autio.github.io/ai-science/reversible-quintics/#cut). Start with it all the way to the left. Each time it touches a new loop, the count falls by four, from 16 to 12 to 8 to 4 to 0. Every count lasts for a whole interval.
+Start with the line all the way to the left. Each time it touches a new loop, the count falls by four, from 16 to 12 to 8 to 4 to 0. Every count lasts for a whole interval.
 
 [![The count falls by four at each of four distinct thresholds. The lower count applies at contact.](figures/counts.png)](https://autio.github.io/ai-science/reversible-quintics/#cut)
 
@@ -37,15 +37,38 @@ Three loops lie in the square $|u|,|v|<0.01$. Since $24<b\le 25$, the second fac
 
 That’s the short argument on [page 5 of the paper](https://autio.github.io/ai-science/reversible-quintics/paper.pdf#page=5). For two concrete checks, $c=-1$ gives sixteen cycles, and every $c$ from $0.01$ through $0.02$ gives four.
 
+## Both kinds of twelve
+
+[Compare the two pictures side by side](https://autio.github.io/ai-science/reversible-quintics/#paired). Moving the horizontal line as well gives us two ways to get twelve cycles with the *same* quadratic field. We can keep the three loops around the origin, or keep just two of those and add the separate loop around $(1,0)$. The following formula does both with one parameter.
+
+```math
+M=20{,}000{,}002,\qquad c(t)=t(M+t),\qquad d(t)=t-\frac1{200{,}000}.
+```
+
+In the equation above, use $u=x^2+c(t)$ and $v=y^2+d(t)$. Try $t=0$ and $t=-M$ on paper. Both give the vertical line $u=0$. Each of the small loops surrounds the origin, so none lies strictly to the right of that line. The separate loop stays to the right. Only the horizontal line decides whether it counts.
+
+Now pair any sufficiently small $t$ with $t'=-M-t$. Multiplying out gives $c(t')=c(t)$. The same small loops survive at both settings. For $|t|\le10^{-6}$ and $-1\le c(t)\le 0.02$, the separate loop drops out at $t$ and returns at $t'$.
+
+| Small loops kept | At $t$, per quadrant | At $t'$, per quadrant | Total cycles at the two settings |
+| ---: | --- | --- | --- |
+| 0 | Empty | One separate loop | 0 and 4 |
+| 1 | One loop | Two separate loops | 4 and 8 |
+| 2 | A nested pair | A pair and a separate loop | 8 and 12 |
+| 3 | Three nested loops | Three nested loops and a separate loop | 12 and 16 |
+
+There are eight entries and seven pictures because a single loop looks the same whichever equilibrium it surrounds. Every row holds on a whole interval of $t$ with rational endpoints. For an explicit example, $t=-10^{-7}$ gives twelve and its companion gives sixteen. We haven’t computed all the endpoints.
+
+[Page 6](https://autio.github.io/ai-science/reversible-quintics/paper.pdf#page=6) explains the choice of constants. [Nests.lean](Nests.lean) proves that every square construction has the same count and grouping by enclosed equilibrium as some interval of this one family. Stability and the shape of the curves are separate questions.
+
 ## The bound of sixteen
 
 Sixteen is the maximum for the whole family obtained by squaring and shifting the coordinates of a quadratic field. [Alex Gerko’s theorem](https://github.com/agerko1729/hilbert-16-quadratic/tree/01071278ca1967fa0933a0a9ba58d9a193069f71) gives the upper bound of four for the quadratic field. The [counting proof](Transfer.lean) explains why the four copies account for every limit cycle. The bound of sixteen is specific to this construction. General quintic systems can have more.
 
 There’s a second question about how the loops sit inside one another. Try switching between `3` and `2+1` in the [diagram](https://autio.github.io/ai-science/reversible-quintics/). Both give twelve cycles. In one picture all three loops in a quadrant go around the same point. In the other, one sits off to the side.
 
-![Seven proposed arrangements of limit cycles in four quadrants](figures/atlas.svg)
+![Seven groupings of cycles by enclosed equilibrium](figures/atlas.svg)
 
-The [research note](NOTE.md) argues that these seven pictures exhaust the possibilities for planar polynomial fields of degree at most five with two reversing reflections. Lean checks the counts for the square construction. The argument about the angle between arbitrary reflecting lines and the geometry of the seven pictures are still on paper.
+The [research note](NOTE.md) argues that these seven pictures exhaust the possibilities for planar polynomial fields of degree at most five with two reversing reflections. Lean checks the seven groupings by enclosed equilibrium for the square construction. The steps from arbitrary reflecting lines to perpendicular axes and from symmetry to the polynomial form are still on paper.
 
 ## Where to find each proof
 
@@ -56,6 +79,7 @@ The [research note](NOTE.md) argues that these seven pictures exhaust the possib
 | Why a nearby orbit can’t spoil isolation by leaving the quadrant | [LocalIsolation.lean](LocalIsolation.lean) and [Transfer.lean](Transfer.lean) |
 | Why sixteen is the best possible bound | [SquareReduction.lean](SquareReduction.lean) and [ReversibleQuintics.lean](ReversibleQuintics.lean) |
 | The exact example and the four distinct transitions | [Witness.lean](Witness.lean), especially `left_injective`, `shi_staircase` and `shi_intervals` |
+| Why the same family gives all seven groupings | [Nests.lean](Nests.lean), especially `paired_profiles`, `square_profiles` and `universal_sweep` · [Lean run](https://github.com/Autio/reversible-quintics/actions/runs/51348545685) |
 | The arithmetic behind the seven pictures | [FiniteCases.lean](FiniteCases.lean) |
 
 The [verification guide](VERIFICATION.md) gives the build commands and the assumptions behind each result. GitHub has the [full replay of the bound](https://github.com/Autio/reversible-quintics/actions/runs/51319683149) and the [check of the example in v0.2.0](https://github.com/Autio/reversible-quintics/actions/runs/51336394634).
@@ -72,7 +96,7 @@ The [coefficients](checks/coefficients.json) are exact fractions. A perturbation
 
 ## Earlier work
 
-Christopher and Lloyd used the four-copy construction in 1995. We’d particularly like to know of an earlier paper that follows the count as the line moves, including the instant it touches each loop. [These are the references we found](NOTE.md#attribution-and-scope). A page number or a link in [issue #1](https://github.com/Autio/reversible-quintics/issues/1) would help.
+Christopher and Lloyd used the four-copy construction in 1995. Has anyone used a single polynomial path through the offsets to get all seven groupings in the same quadratic example? [These are the references we found](NOTE.md#attribution-and-scope). A page number or a link in [issue #1](https://github.com/Autio/reversible-quintics/issues/1) would help.
 
 This is a [research draft](paper.pdf), dated 23 December 2026. Petri Mikael Autio directed the project. OpenAI Codex developed the argument, wrote the Lean proofs and prepared the text. [Gerko’s contribution and the proofs adapted here](THIRD_PARTY.md) are credited separately.
 
