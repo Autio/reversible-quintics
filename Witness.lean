@@ -48,9 +48,13 @@ private theorem barrier_signs (j : ℕ) (hj : j ≤ 3) :
   · simpa [level] using song_oval3
   · simpa [level, show (-1:ℝ)^3 = -1 by norm_num] using song_oval4
 
+/-- These three cycles enclose the origin and clear the higher horizontal cut. -/
+def innerThree : Set Orbit :=
+  {C | C ∈ nearOrigin ∧ C ∈ Shi.field.nest 0 ∧ ∀ z ∈ C, -(1/1000000) < z.2}
+
 /-- Retain both the size bound and the disjoint open band for each curve. -/
 private theorem band_cycle (i : Fin 3) :
-    ∃ C ∈ nearOrigin, ∀ z ∈ C,
+    ∃ C ∈ innerThree, ∀ z ∈ C,
       song.P z.1 z.2 ∈ Ioo ((level 3 i)^2) ((level 3 (i.val+1))^2) := by
   have ho := barrier_signs (i.val+1) i.isLt
   rw [pow_succ,mul_neg_one,mul_neg] at ho
@@ -60,18 +64,23 @@ private theorem band_cycle (i : Fin 3) :
   have h := (song.retime _ hs).nest hC
   change id '' C ∈ (song.field 1).nest 0 at h
   rw [image_id, Shi.exact_jet] at h
-  refine ⟨C,⟨h.1,?_⟩,fun _ hz => (hband hz).2⟩
-  intro z hz
-  have ha := song.axes z.1 z.2 song_good (Real.sqrt_nonneg _) (song.radius_sq song_good z.1 z.2)
-  have hr := (hband hz).1.trans (show Data.R < 1/100 by norm_num [Data.R])
-  exact ⟨ha.1.trans_lt hr,ha.2.1.trans_lt hr⟩
+  have bounds (z : Plane) (hz : z ∈ C) : |z.1| < 1/1000000 ∧ |z.2| < 1/1000000 := by
+    have ha := song.axes z.1 z.2 song_good (Real.sqrt_nonneg _) (song.radius_sq song_good z.1 z.2)
+    have hr := (hband hz).1.trans (show Data.R < 1/1000000 by norm_num [Data.R])
+    exact ⟨ha.1.trans_lt hr,ha.2.1.trans_lt hr⟩
+  have hn : C ∈ nearOrigin := by
+    refine ⟨h.1,?_⟩
+    intro z hz
+    obtain ⟨hx,hy⟩ := bounds z hz
+    constructor <;> linarith
+  exact ⟨C,⟨hn,h,fun z hz => (abs_lt.mp (bounds z hz).2).1⟩,fun _ hz => (hband hz).2⟩
 
-theorem three_near : 3 ≤ nearOrigin.encard := by
+theorem three_inner : 3 ≤ innerThree.encard := by
   choose f hf hsub using band_cycle
   have hd (i j : Fin 3) (hij : i < j) : f i ≠ f j := by
     intro he
     obtain ⟨z,hz⟩ : (f i).Nonempty := by
-      obtain ⟨z,_,_,_,hz⟩ := (hf i).1.1
+      obtain ⟨z,_,_,_,hz⟩ := (hf i).1.1.1
       exact ⟨z 0,hz ▸ mem_range_self 0⟩
     have h1 := (hsub i z hz).2
     have h2 := (hsub j z (he ▸ hz)).1
@@ -85,18 +94,45 @@ theorem three_near : 3 ≤ nearOrigin.encard := by
     · exact (hd j i hh he.symm).elim
   simpa using hi.encard_range.symm.le.trans (encard_le_encard (range_subset_iff.mpr hf))
 
+theorem three_near : 3 ≤ nearOrigin.encard :=
+  three_inner.trans (encard_le_encard (fun _ h => h.1))
+
+/-- The fourth loop crosses a downward ray beyond the inner ellipse. -/
+def outerMark (D : Orbit) : Prop :=
+  farFromOrigin D ∧ D ∈ Shi.field.nest (1,0) ∧ ∃ z ∈ D, z.2 ≤ -(1/100000)
+
 open FourCycles.Shi in
-theorem one_far : ∃ D ∈ Shi.field.cycles, farFromOrigin D := by
+theorem fourth_dips : ∃ D, outerMark D := by
   obtain ⟨C,hC,hs⟩ := FourCycles.Rotation.cycle_of_section compact_K turns inward shifted_zero
     (by norm_num [r]) (by norm_num [r,roof]) section_left section_right
-  refine ⟨translate.map '' C, translate.cycle hC, ?_⟩
-  rintro _ ⟨z,hz,rfl⟩
-  have hk : z ∈ K := interior_subset (hs hz)
-  have hl := hk .left
-  change 3/100 ≤ 1 + z.1 ∧ -20000000 ≤ 0 + z.2
-  refine ⟨floor_bound hk,?_⟩
-  simp only [g,wall] at hl
-  linarith
+  have hs0 := surrounds_origin hC.1 (hs.trans interior_subset)
+  have hn := translate.nest (show C ∈ shifted.nest 0 from ⟨hC,shifted_zero,hs0⟩)
+  have he : translate.map 0 = (1,0) := by change ((1,0):Plane)+0 = (1,0); simp
+  rw [he] at hn
+  let B : Frame := ⟨(1,0),(0,1),by norm_num [wedge]⟩
+  obtain ⟨t,ht,hit⟩ := B.surrounds_ray hs0 (-1) (by norm_num)
+  have hpt : ((0,-t) : Plane) ∈ C := by
+    simpa [B,Frame.x,Frame.y,Frame.point,wedge] using hit
+  have hk0 : ((0,-t) : Plane) ∈ K := interior_subset (hs hpt)
+  have hel := hk0 .inner
+  norm_num [g,ellipse,r] at hel
+  have ht' : 1/100000 ≤ t := by
+    by_contra! h
+    nlinarith [mul_self_lt_mul_self ht.le h]
+  refine ⟨translate.map '' C, ?_, hn, translate.map (0,-t), mem_image_of_mem _ hpt, ?_⟩
+  · rintro _ ⟨z,hz,rfl⟩
+    have hk : z ∈ K := interior_subset (hs hz)
+    have hl := hk .left
+    change 3/100 ≤ 1 + z.1 ∧ -20000000 ≤ 0 + z.2
+    refine ⟨floor_bound hk,?_⟩
+    simp only [g,wall] at hl
+    linarith
+  · change 0 + -t ≤ -(1/100000)
+    linarith
+
+theorem one_far : ∃ D ∈ Shi.field.cycles, farFromOrigin D := by
+  obtain ⟨D,hD⟩ := fourth_dips
+  exact ⟨D,hD.2.1.1,hD.1⟩
 
 theorem shi_four : (cycles Shi.field.eval).encard = 4 := by
   apply le_antisymm (Palomar.bound.1 _ shi_quadratic).2.1
@@ -351,6 +387,72 @@ theorem square_spectrum (a : Point) (v : VF) (hv : quadratic v) :
   obtain ⟨q,r,hqr,h⟩ := shi_intervals n (by exact_mod_cast h4)
   have hle : (q:ℝ) ≤ (r:ℝ) := by exact_mod_cast hqr.le
   exact ⟨q,by rw [exact_count _ _ hv,hn,h q (left_mem_Icc.mpr hle)]⟩
+
+/-- We know which equilibria the four curves enclose, and which one
+    the horizontal cut removes. -/
+theorem marked_decomposition :
+    ∃ B, outerMark B ∧ B ∉ innerThree ∧ cycles Shi.field.eval = insert B innerThree := by
+  obtain ⟨B,hB⟩ := fourth_dips
+  have hn : B ∉ innerThree := by
+    intro h
+    obtain ⟨z,hz,hl⟩ := hB.2.2
+    linarith [h.2.2 z hz]
+  have hf : (cycles Shi.field.eval).Finite :=
+    Set.finite_of_encard_le_coe (k := 4) (by rw [shi_four]; norm_num)
+  refine ⟨B,hB,hn,(hf.eq_of_subset_of_encard_le' ?_ ?_).symm⟩
+  · rw [cycles_eq]
+    exact insert_subset hB.2.1.1 (fun _ h => h.1.1)
+  · rw [shi_four,encard_insert_of_notMem hn]
+    exact (show (4:ℕ∞) ≤ 3 + 1 by norm_num).trans (add_le_add three_inner (le_refl 1))
+
+/-- The vertical cut selects these members of the nest at zero. -/
+def smallAt (c : ℝ) : Set Orbit := {C ∈ innerThree | c < leftEdge C}
+
+/-- Any horizontal cut in this band clears the inner nest and removes B. -/
+theorem high_cut {c d : ℝ} (hd : d ∈ Icc (-(1/100000 : ℝ)) (-(1/1000000))) :
+    visible (c,d) Shi.field.eval = smallAt c := by
+  obtain ⟨B,hB,_,hall⟩ := marked_decomposition
+  ext C
+  constructor
+  · rintro ⟨hc,h⟩
+    rcases mem_insert_iff.mp (hall.subset hc) with rfl | hi
+    · obtain ⟨z,hz,hz'⟩ := hB.2.2
+      exact ((h _ hz).2.not_ge (hz'.trans hd.1)).elim
+    · obtain ⟨z,hz,ez,_,_⟩ := left_point hc
+      exact ⟨hi,ez ▸ (show c < z.1 from (h z hz).1)⟩
+  · rintro ⟨hi,he⟩
+    have hc : C ∈ cycles Shi.field.eval := hall.symm.subset (mem_insert_of_mem _ hi)
+    obtain ⟨z,_,ez,_,hm⟩ := left_point hc
+    exact ⟨hc,fun w hw => ⟨he.trans_le (ez ▸ hm w hw),hd.2.trans_lt (hi.2.2 w hw)⟩⟩
+
+/-- At the same vertical cut, lowering the horizontal line adds precisely B. -/
+theorem low_cut {B : Orbit} (hB : outerMark B) (hall : cycles Shi.field.eval = insert B innerThree)
+    {c d : ℝ} (hc : c ≤ 2/100) (hd : d ≤ -20000001) :
+    visible (c,d) Shi.field.eval = insert B (smallAt c) := by
+  ext C
+  constructor
+  · rintro ⟨hC,h⟩
+    rcases mem_insert_iff.mp (hall.subset hC) with hcb | hi
+    · exact mem_insert_iff.mpr (Or.inl hcb)
+    · obtain ⟨z,hz,ez,_,_⟩ := left_point hC
+      exact mem_insert_of_mem _ ⟨hi,ez ▸ (show c < z.1 from (h z hz).1)⟩
+  · intro h
+    rcases mem_insert_iff.mp h with rfl | hi
+    · refine ⟨hall.symm.subset (mem_insert _ _),?_⟩
+      intro z hz
+      obtain ⟨h1,h2⟩ := hB.1 z hz
+      change c < z.1 ∧ d < z.2
+      constructor <;> linarith
+    · have hC : C ∈ cycles Shi.field.eval := hall.symm.subset (mem_insert_of_mem _ hi.1)
+      obtain ⟨z,_,ez,_,hm⟩ := left_point hC
+      refine ⟨hC,fun w hw => ⟨hi.2.trans_le (ez ▸ hm w hw),?_⟩⟩
+      change d < w.2
+      linarith [hi.1.2.2 w hw]
+
+#print axioms fourth_dips
+#print axioms marked_decomposition
+#print axioms high_cut
+#print axioms low_cut
 
 #print axioms left_injective
 #print axioms shi_staircase
