@@ -1,4 +1,6 @@
 import SquareReduction
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Complex.Basic
 
 /-! The quotient in the companion note. Here m = k+1, the number of
@@ -49,7 +51,13 @@ private theorem velocities (k : ℕ) (V : VF) (z : ℂ) :
     (2*z.re*w.re + 2*z.im*w.im, ((↑(k+1 : ℕ) : ℂ) * z^k * w).re) =
       (z^(k+1)).im • v := by
   have hn : (k : ℝ) + 1 ≠ 0 := by positivity
-  apply Prod.ext <;> simp [raiseField,pow_succ] <;> field_simp <;> ring
+  apply Prod.ext <;>
+    simp only [raiseField,pow_succ,Prod.smul_fst,Prod.smul_snd,smul_eq_mul,
+      Complex.mul_re,Complex.mul_im,Complex.sub_re,Complex.sub_im,
+      Complex.conj_re,Complex.conj_im,Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,
+      Complex.I_im,Complex.natCast_re,Complex.natCast_im,Nat.cast_add,Nat.cast_one,
+      Complex.add_re,Complex.add_im,Complex.one_re,Complex.one_im] <;>
+    field_simp <;> ring
 
 /-- The factor Im(z^m) can have either sign. No division at a mirror. -/
 theorem projection (k : ℕ) (V : VF) {z : ℝ → ℂ} {t : ℝ}

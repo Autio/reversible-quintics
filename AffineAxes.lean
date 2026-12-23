@@ -12,7 +12,7 @@ theorem add {d : ℕ} {f g : Point → ℝ} (hf : atMost d f) (hg : atMost d g) 
     atMost d (fun z => f z + g z) := by
   obtain ⟨p,hp,ep⟩ := hf
   obtain ⟨q,hq,eq⟩ := hg
-  exact ⟨p+q,(totalDegree_add _ _).trans (max_le hp hq),fun z => by rw [map_add,ep,eq]⟩
+  exact ⟨p+q,(totalDegree_add _ _).trans (max_le hp hq),fun z => by simp only [map_add,ep,eq]⟩
 
 theorem scale {d : ℕ} {f : Point → ℝ} (c : ℝ) (hf : atMost d f) :
     atMost d (fun z => c * f z) := by
@@ -25,7 +25,7 @@ theorem mul {a b d : ℕ} {f g : Point → ℝ} (hf : atMost a f) (hg : atMost b
   obtain ⟨p,hp,ep⟩ := hf
   obtain ⟨q,hq,eq⟩ := hg
   exact ⟨p*q,(totalDegree_mul _ _).trans ((Nat.add_le_add hp hq).trans h),
-    fun z => by rw [map_mul,ep,eq]⟩
+    fun z => by simp only [map_mul,ep,eq]⟩
 
 theorem subst {d e : ℕ} {f : Point → ℝ} {G : VF} (hf : atMost d f) (hg : degreeLE e G) :
     atMost (d*e) (fun z => f (G z)) := by
@@ -44,11 +44,14 @@ theorem subst {d e : ℕ} {f : Point → ℝ} {G : VF} (hf : atMost d f) (hg : d
     exact (Nat.add_le_add ((totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ ha))
       ((totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ hb))).trans h
   · intro z
+    change f (G z) = _
     rw [ep,MvPolynomial.eval_eq',map_sum]
     apply Finset.sum_congr rfl
     intro k _
     rw [Fin.prod_univ_two]
-    simp [ea,eb]
+    have h₁ : (G z).1 = eval ![z.1,z.2] a := ea z
+    have h₂ : (G z).2 = eval ![z.1,z.2] b := eb z
+    simp [h₁,h₂]
 
 theorem squared (a : Point) : degreeLE 2 (square a) := by
   constructor
@@ -63,7 +66,10 @@ theorem raise_degree {d : ℕ} {V : VF} (a : Point) (hv : degreeLE d V) :
     degreeLE (2*d+1) (pull a V) := by
   have hx : atMost 1 (fun z => z.1) := ⟨X 0,by simp,fun z => by simp⟩
   have hy : atMost 1 (fun z => z.2) := ⟨X 1,by simp,fun z => by simp⟩
-  exact ⟨mul hy (subst hv.1 (squared a)) (by omega),mul hx (subst hv.2 (squared a)) (by omega)⟩
+  have h := show 1 + d*2 ≤ 2*d+1 by omega
+  have p := Degree.subst hv.1 (squared a)
+  have q := Degree.subst hv.2 (squared a)
+  exact ⟨mul hy p h,mul hx q h⟩
 end Degree
 
 /-- All even degree ceilings collapse to the preceding odd one. -/
@@ -96,7 +102,7 @@ theorem frame_rev (p : Point) (A : BasisMap) {F : VF} (hr : reversesIn p A F) :
 private theorem coord_linear (A : BasisMap) (z : Point) :
     A z = z.1 • A (1,0) + z.2 • A (0,1) := by
   rw [← map_smul,← map_smul,← map_add]
-  simp [Prod.ext_iff]
+  simp
 
 theorem chart_degree (p : Point) (A : BasisMap) : degreeLE 1 (chart p A) := by
   have hx : atMost 1 (fun z => z.1) := ⟨MvPolynomial.X 0,by simp,fun z => by simp⟩
@@ -114,12 +120,14 @@ theorem chart_degree (p : Point) (A : BasisMap) : degreeLE 1 (chart p A) := by
 
 theorem frame_degree (p : Point) (A : BasisMap) {d : ℕ} {F : VF} (hf : degreeLE d F) :
     degreeLE d (inFrame p A F) := by
-  have hg : degreeLE d (F ∘ chart p A) := by
-    simpa only [Nat.mul_one] using And.intro (Degree.subst hf.1 (chart_degree p A))
-      (Degree.subst hf.2 (chart_degree p A))
+  have hx := Degree.subst hf.1 (chart_degree p A)
+  have hy := Degree.subst hf.2 (chart_degree p A)
+  rw [Nat.mul_one] at hx hy
+  have hg : degreeLE d (F ∘ chart p A) := ⟨hx,hy⟩
   have hl := chart_degree 0 A.symm
-  have h : degreeLE (1*d) ((chart 0 A.symm) ∘ (F ∘ chart p A)) :=
-    ⟨Degree.subst hl.1 hg,Degree.subst hl.2 hg⟩
+  have h₁ := Degree.subst hl.1 hg
+  have h₂ := Degree.subst hl.2 hg
+  have h : degreeLE (1*d) ((chart 0 A.symm) ∘ (F ∘ chart p A)) := ⟨h₁,h₂⟩
   have he : chart 0 A.symm ∘ (F ∘ chart p A) = inFrame p A F := by
     funext z
     change 0 + A.symm (F (chart p A z)) = _

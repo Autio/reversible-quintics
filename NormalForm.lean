@@ -106,12 +106,14 @@ theorem reduce {F : VF} {n : ℕ} (hf : degreeLE (2*n+2) F) (hr : ∀ b, Rev b F
     rw [ep'] at e
     simp [pull,square,V]
     refine Eq.trans ?_ e
-    simp [part,hd,hx,hy] <;> ring
+    simp [part,hd,hx,hy]
+    ring
   · have e := recover false q x y
     rw [eq'] at e
     simp [pull,square,V]
     refine Eq.trans ?_ e
-    simp [part,hd,hx,hy] <;> ring
+    simp [part,hd,hx,hy]
+    ring
 end Parity
 
 theorem normal_form {F : VF} (hf : degreeLE 6 F) (hr : ∀ b, Rev b F) :
