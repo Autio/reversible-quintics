@@ -1,6 +1,6 @@
 # Sixteen limit cycles and seven nesting patterns for quintics with two reversing reflections
 
-*Research draft · 23 December 2026 · Mathematical argument for review. Lean checks the square-coordinate counting identity. The full classification remains under review. Priority is unconfirmed.*
+*Research draft · 23 December 2026 · Mathematical argument for review. Lean checks the square-coordinate counting identity, the sharp bound and the one-parameter result. The full classification remains under review. Priority is unconfirmed.*
 
 [Formal verification status](VERIFICATION.md) · [Lean count theorem](Transfer.lean)
 
@@ -84,7 +84,7 @@ $$
 P(u,v)=v(1+v-bu)-\nu u(u-1),\qquad Q(u,v)=u(u-1)+(\nu+au)v-10v^2.
 $$
 
-Put $u=x^2-1$ and $v=y^2-20{,}000{,}001$. The proposed witness is
+Put $u=x^2-1$ and $v=y^2-20{,}000{,}001$. The witness is
 $$
 \dot x=yP(u,v),\qquad \dot y=xQ(u,v).
 $$
@@ -94,7 +94,25 @@ Here is why these particular offsets suffice. The upstream proof of [Shi.primary
 
 The fourth curve comes from the translated set $K$ in [FourLower](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/FourLower.lean). After translation, `floor_bound` gives $u\ge 3/100$, while the left guard gives $v\ge-20{,}000{,}000$. All four curves therefore lie strictly in the image of each shifted square branch. The quadratic upper bound and step 3 give exactly sixteen isolated cycles of the displayed quintic. No count of nonisolated periodic orbits is asserted.
 
-These bounds come from the intermediate constructions. The upstream headline theorem alone gives no bounding box. The passage from these enclosures to the quintic is part of this written argument.
+These bounds come from the intermediate constructions. The upstream headline theorem alone gives no bounding box. [Witness.lean](Witness.lean) keeps the coordinate estimates in the formal proof, matches the displayed expression to the stored field and proves the count. See the [upstream attribution](THIRD_PARTY.md).
+
+## One parameter gives every total
+
+Keep $P,Q$ and $v$ as above. Write $F_c$ for the quintic obtained with $u=x^2+c$. For every quadratic cycle $C$ of this fixed field let $m(C)$ be its minimum first coordinate. The minimum exists by compactness. All four curves clear the fixed horizontal boundary. The exact counting identity gives
+$$
+N(c)=4\,|\{C:m(C)>c\}|.
+$$
+The strict inequality matters. A curve touching the boundary does not give an isolated cycle under the square construction.
+
+**The four thresholds are distinct.** Three cycles lie in the square $|u|,|v|<1/100$. At any leftmost point of a periodic trajectory, its first derivative in the horizontal direction vanishes. For leftmost points $(u,v)$ and $(u,w)$ at the same horizontal coordinate, subtraction gives
+$$
+0=P(u,v)-P(u,w)=(v-w)(1+v+w-bu).
+$$
+Since $24<b\le25$, the second factor is strictly greater than $73/100$. Thus $v=w$. Uniqueness of solutions identifies the two orbits. The fourth cycle lies in $u\ge3/100$, so its minimum differs from the other three.
+
+It follows that, in increasing order of $c$, the count is $16,12,8,4,0$. Each total holds on a nondegenerate closed interval with rational endpoints by density of the rationals. For example $c=-1$ gives sixteen, and throughout $[1/100,2/100]$ the separate cycle alone qualifies, giving four. Each rational offset gives rational coefficients. The $y^5$ coefficient in the first component is one for every $c$.
+
+This proves that one parameter realizes every **total** possible under the square construction. It does not settle the geometry of all seven nesting arrangements. The figure in the [interactive explanation](https://autio.github.io/ai-science/reversible-quintics/#cut) shows the ordering only.
 
 ## Attribution and scope
 

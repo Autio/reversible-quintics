@@ -1,12 +1,22 @@
 # Sixteen limit cycles in reversible quintics
 
-**Research draft · v0.1 · 23 December 2026**
+**Research draft · v0.2 · 23 December 2026**
 
 **Sixteen is the sharp maximum for the square family below.** [Lean verified the full proof](https://github.com/Autio/reversible-quintics/actions/runs/51319683149), showing both that some field attains sixteen and that no field in this family can exceed it. Each qualifying quadratic cycle gives one copy per quadrant, and these copies account for every limit cycle. The broader classification remains a research draft.
 
+**One parameter gives every possible total.** In [the rational example](Witness.lean), keep all coefficients of the underlying quadratic field fixed and change only the offset in $u=x^2+c$. The number of limit cycles drops by four at each of four distinct thresholds as $c$ increases. Every total persists on an interval with distinct rational endpoints. [Move the cut](https://autio.github.io/ai-science/reversible-quintics/#cut) · [Read the argument](NOTE.md#one-parameter-gives-every-total) · [Check the proof](https://github.com/Autio/reversible-quintics/actions/runs/51334989410)
+
+| First offset | Isolated cycles |
+| --- | ---: |
+| $c=-1$ | 16 |
+| $1/100\le c\le 2/100$ | 4 |
+| All real offsets together | 0, 4, 8, 12, 16 |
+
+The proof establishes the existence of the four thresholds without computing their precise values. The interactive diagram shows the order of the transitions.
+
 [![Exact polynomial and pattern checks](https://github.com/Autio/reversible-quintics/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Autio/reversible-quintics/actions/workflows/checks.yml) [![Conditional reduction](https://github.com/Autio/reversible-quintics/actions/workflows/reduction.yml/badge.svg?branch=main)](https://github.com/Autio/reversible-quintics/actions/workflows/reduction.yml)
 
-[Interactive atlas](https://autio.github.io/ai-science/reversible-quintics/) · [Four-page paper](paper.pdf) · [Proof and sources](NOTE.md) · [Lean arithmetic](FiniteCases.lean) · [Square reduction](SquareReduction.lean) · [Verification status](VERIFICATION.md) · [Rational coefficients](checks/coefficients.json)
+[Interactive atlas](https://autio.github.io/ai-science/reversible-quintics/) · [Five-page paper](paper.pdf) · [Proof and sources](NOTE.md) · [Lean arithmetic](FiniteCases.lean) · [Square reduction](SquareReduction.lean) · [Verification status](VERIFICATION.md) · [Rational coefficients](checks/coefficients.json)
 
 When can an isolated periodic orbit coexist with two different line reflections that reverse time? We propose a sharp answer for real planar polynomial fields of degree at most five. If a limit cycle exists, the two axes must be perpendicular. The possible totals are **0, 4, 8, 12 and 16**. At the maximum every quadrant has three cycles nested around one equilibrium and a separate cycle around another. The full classification awaits independent review and formal verification.
 
@@ -64,7 +74,16 @@ Here an isolated periodic orbit must have an open neighborhood meeting no other 
 | [LocalIsolation.lean](LocalIsolation.lean) | A closed set that locally follows the quadratic flow near an isolated cycle cannot approach it arbitrarily closely without touching it. |
 | [Transfer.lean](Transfer.lean) | Both directions of isolation transfer, the count formula and the deduction of the sharp bound from the quadratic claim. |
 
-[Inspect the Lean run](https://github.com/Autio/reversible-quintics/actions/runs/51319125130). The analytic proofs use the upstream definitions and return-section results. [ReversibleQuintics.lean](ReversibleQuintics.lean) imports the full upstream proof to supply `Palomar.bound`. The [end-to-end replay](https://github.com/Autio/reversible-quintics/actions/runs/51319683149) checked `sharp_square_bound` with no remaining hypotheses. See the [axiom report](checks/lean.txt). The arbitrary-angle argument, geometric realization of the cuts and the enclosures for the specific rational witness remain written arguments. See the [verification guide](VERIFICATION.md).
+[Inspect the Lean run](https://github.com/Autio/reversible-quintics/actions/runs/51319125130). The analytic proofs use the upstream definitions and return-section results. [ReversibleQuintics.lean](ReversibleQuintics.lean) imports the full upstream proof to supply `Palomar.bound`. The [end-to-end replay](https://github.com/Autio/reversible-quintics/actions/runs/51319683149) checked `sharp_square_bound` with no remaining hypotheses. See the [axiom report](checks/lean.txt). The arbitrary-angle argument and geometric realization of the seven nesting patterns remain written arguments. See the [verification guide](VERIFICATION.md).
+
+**[Witness.lean](Witness.lean)** proves the count for the printed coefficients and the result for the one-parameter family. Its proof adapts the enclosures from [Gerko’s construction](THIRD_PARTY.md). After the dependency and cache steps in [the guide](VERIFICATION.md), run
+
+```sh
+lake build ReversibleQuintics
+lake env lean --trust=0 Witness.lean
+```
+
+The formal statements include `example16_eq`, `example16_count`, `shi_staircase`, `shi_intervals` and `square_spectrum`. The last theorem shows that every count arising from any quadratic field under our square construction already occurs at a rational offset of this fixed example.
 
 ## Review requested
 
@@ -73,6 +92,6 @@ Here an isolated periodic orbit must have an open neighborhood meeting no other 
 1. Does the [axis-crossing argument](NOTE.md#1-a-limit-cycle-avoids-every-reversing-axis) cover a nonhyperbolic closed orbit?
 2. Can a different periodic orbit meet a neighborhood of a lifted cycle while leaving its quadrant? The [return-map argument](NOTE.md#3-exact-reduction-to-a-quadratic-field) addresses this stronger notion of isolation.
 
-Next formalization targets include the angle obstruction for arbitrary reflecting lines and the enclosure estimates for `example16`. Keep the original definition of `QuadraticODE.cycles` and include the axiom report for any new lemma.
+Next formalization targets include the angle obstruction for arbitrary reflecting lines and the geometry of the seven nesting patterns. Keep the original definition of `QuadraticODE.cycles` and include the axiom report for any new lemma.
 
 OpenAI Codex developed the argument and prepared the materials under human direction. The cited authors have not been asked to endorse this draft.

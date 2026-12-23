@@ -11,11 +11,12 @@
 | Quadrant correspondence | [Lean proof of branchTransfer](Transfer.lean) with strong isolation | Independent audit of the statement |
 | Sharp bound and attainment in square coordinates | [Unconditional theorem sharp_square_bound](ReversibleQuintics.lean) and [fresh replay](https://github.com/Autio/reversible-quintics/actions/runs/51319683149) | Independent audit of scope |
 | Seven patterns | Written proof in §4 and [Lean proof of the prefix arithmetic](FiniteCases.lean) | Formalize separation, strict nesting and the geometry of both cuts |
-| Explicit example | Enclosures traced to upstream lemmas, exact checks of coordinate margins, signs, powers, and expanded coefficients | Extract all four enclosures into Lean and prove the count for `example16` |
+| Explicit example | [Lean proof of example16_eq and example16_count](Witness.lean) including the four enclosures | Independent comparison with the printed field |
+| One varying offset | [Lean proof of shi_staircase, shi_intervals and square_spectrum](Witness.lean) | The four numerical thresholds are unspecified |
 
 The exact script checks the consequences of the quoted enclosure bounds. It does not derive those bounds or integrate trajectories. The script compares a direct formula with a separate transcription of the upstream tuple. Both transcriptions need human review. The count of circles in the schematic is a consistency check only.
 
-## Three levels of Lean verification
+## Four levels of Lean verification
 
 ### 1. Exponents and pattern arithmetic
 
@@ -70,7 +71,30 @@ The dependency is Gerko's commit `01071278ca1967fa0933a0a9ba58d9a193069f71`. Its
 ReversibleQuintics.sharp_square_bound : ReversibleQuintics.SharpSquareBound
 ```
 
-The [recorded axiom report](checks/lean.txt) lists only `propext`, `Classical.choice` and `Quot.sound`. The result includes existence of a field attaining sixteen. The angle obstruction, geometric realization of all seven patterns and the count for the specific coefficients of `example16` remain separate questions for formal verification.
+The [recorded axiom report](checks/lean.txt) lists only `propext`, `Classical.choice` and `Quot.sound`. The result includes existence of a field attaining sixteen. The angle obstruction and geometric realization of all seven patterns remain separate questions for formal verification.
+
+### 4. A rational example and a one-parameter family
+
+After the build in step 3 run
+
+```sh
+lake env lean --trust=0 Witness.lean
+```
+
+[The witness check](https://github.com/Autio/reversible-quintics/actions/runs/51334989410) imports the full theorem and checks the new file with the kernel. See the [selected output](checks/witness.txt) and [attribution](THIRD_PARTY.md).
+
+| Theorem | Scope |
+| --- | --- |
+| `example16_eq` | The formula in the note, including the sign and exponent of the perturbation |
+| `shi_decomposition` | Three small cycles and one separated by the polygon bound, with no others |
+| `example16_count` | Sixteen isolated cycles for the exact field on page 4 |
+| `left_injective` | Distinct minima of the first coordinate on the four cycles |
+| `shi_staircase` | A set of four real thresholds. For every real cut, the count is four times the number of thresholds strictly above it |
+| `shi_four_interval` | Four cycles on the entire closed interval from 1/100 through 2/100 |
+| `shi_intervals` | Every total persists on a closed interval with distinct rational endpoints |
+| `square_spectrum` | Every count in the square family occurs at some rational offset of the same field |
+
+The rational intervals are existential except for explicit special cases. The result gives no claim about robustness to arbitrary changes of coefficients.
 
 ## Review priorities
 
