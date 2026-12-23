@@ -9,7 +9,7 @@ import Mathlib.Topology.Order.Compact
 /-!
 Square pullback of a quadratic field. This is a partial formalization.
 The final theorem takes the upstream quadratic claim and two analytic inputs.
-The arguments for them appear in NOTE.md, sections 1 and 3.
+Axis.lean and Transfer.lean prove them, as discussed in NOTE.md §§1 and 3.
 -/
 noncomputable section
 namespace ReversibleQuintics

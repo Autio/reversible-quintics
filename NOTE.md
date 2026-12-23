@@ -1,6 +1,8 @@
 # Sixteen limit cycles and seven nesting patterns for quintics with two reversing reflections
 
-*Research draft · 23 December 2026 · Mathematical argument for review. The proposed classification has not been checked by Lean. Priority is unconfirmed.*
+*Research draft · 23 December 2026 · Mathematical argument for review. Lean checks the square-coordinate counting identity. The full classification remains under review. Priority is unconfirmed.*
+
+[Formal verification status](VERIFICATION.md) · [Lean count theorem](Transfer.lean)
 
 ## Statement
 
@@ -60,6 +62,8 @@ $$
 |\mathcal C(F)|=4\,|\{C\in\mathcal C(V): C\subset U\}|.
 $$
 The correspondence respects interiors and nesting. Each bounded disk stays in its quadrant, and the same holds in $U$. The quadratic bound in [1] gives at most four per quadrant. At equality the two nest sizes are three and one. For the other rows, quadratic periodic disks each enclose one equilibrium, there are at most two occupied nests, and each has size at most three [1, Lemmas 2.1–2.2 and Theorem 1.1]. This proves exhaustiveness.
+
+**How the formal proof handles isolation.** The proof of [local isolation](LocalIsolation.lean) works in any open set containing an isolated quadratic cycle. Consider a closed set that locally contains the trajectories through its points inside that open set. If this set passes sufficiently near the cycle it must hit a short transverse section. Take a nearest hit to the central fixed point. If one return lands closer, minimality fails. If the return lands farther away, monotonicity and continuity give a closer preimage, also a contradiction. Thus the closed set meets the cycle. Applied to the inverse image of a competing closed curve under the signed square root, this argument controls even curves leaving the quadrant. The [Lean proof](Transfer.lean) uses the return sections developed by Gerko [1].
 
 ### 4. One witness realizes the entire table
 

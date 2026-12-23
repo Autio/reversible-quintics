@@ -1,7 +1,9 @@
 name: Analytic proofs
 on:
   push:
-    paths: ['Axis.lean', 'LocalIsolation.lean', 'Transfer.lean', 'Branches.lean', 'Clock.lean', 'SquareReduction.lean', '.github/workflows/analysis.yml', 'lakefile.toml']
+    paths: ['Axis.lean', 'LocalIsolation.lean', 'Transfer.lean', 'Branches.lean', 'Clock.lean', 'SquareReduction.lean', '.github/workflows/analysis.yml', 'lakefile.toml', 'lean-toolchain']
+  pull_request:
+    paths: ['Axis.lean', 'LocalIsolation.lean', 'Transfer.lean', 'Branches.lean', 'Clock.lean', 'SquareReduction.lean', '.github/workflows/analysis.yml', 'lakefile.toml', 'lean-toolchain']
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,15 +38,7 @@ jobs:
       - name: Kernel check
         shell: bash
         run: |
-          status=0
           for file in Axis Clock Branches LocalIsolation Transfer; do
-            lake env lean --trust=0 -o ".lake/build/lib/lean/$file.olean" "$file.lean" | tee -a report || status=1
+            lake env lean --trust=0 -o ".lake/build/lib/lean/$file.olean" "$file.lean" | tee -a report
           done
-          if test "$status" -ne 0; then
-            if ! test -f .lake/build/lib/lean/LocalIsolation.olean; then
-              { echo 'import Branches'; cat LocalIsolation.lean; tail -n +3 Transfer.lean; } > Diagnostic.lean
-              lake env lean --trust=0 Diagnostic.lean || true
-            fi
-            exit 1
-          fi
           if grep -F 'sorryAx' report; then exit 1; fi

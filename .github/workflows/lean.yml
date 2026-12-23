@@ -1,5 +1,9 @@
-name: Replay conditional Lean reduction
-on: workflow_dispatch
+name: Replay the sharp square bound with Gerko's full proof
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ReversibleQuintics.lean']
 permissions:
   contents: read
 jobs:
@@ -17,7 +21,9 @@ jobs:
           lake update
           lake exe cache get
           lake build ReversibleQuintics
-      - name: Check the implication and display its hypotheses
+      - name: Check the sharp square bound and replay the proof
         run: |
-          lake env lean --trust=0 ReversibleQuintics.lean
+          set -o pipefail
+          lake env lean --trust=0 ReversibleQuintics.lean | tee full-report.txt
+          if grep -F 'sorryAx' full-report.txt; then exit 1; fi
           lake env leanchecker --fresh ReversibleQuintics

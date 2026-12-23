@@ -12,7 +12,7 @@ When can an isolated periodic orbit coexist with two different line reflections 
 
 For **twelve cycles**, try switching between `3` and `2+1` in the [atlas](https://autio.github.io/ai-science/reversible-quintics/). In both cases each quadrant contains three closed curves. In the first they all surround the same point. In the second one sits apart from the other two. This is why the five totals correspond to seven arrangements.
 
-## What is new here?
+## How the proof works
 
 [Alex Gerko's quadratic theorem](https://github.com/agerko1729/hilbert-16-quadratic/tree/01071278ca1967fa0933a0a9ba58d9a193069f71) supplies the bound of four, attainment and the three-plus-one equality case. The four-copy construction goes back to Christopher and Lloyd. Our proposed result combines those ingredients with an obstruction for nonperpendicular axes, an upper bound covering all orbits and a construction of every nesting pattern from one quadratic example. See the [prior work and references](NOTE.md#attribution-and-scope). Independent review and priority remain open.
 
@@ -38,15 +38,31 @@ python3 scripts/check.py
 
 ## What Lean checks
 
+[![Analytic proofs](https://github.com/Autio/reversible-quintics/actions/workflows/analysis.yml/badge.svg?branch=main)](https://github.com/Autio/reversible-quintics/actions/workflows/analysis.yml)
+
 **[FiniteCases.lean](FiniteCases.lean)** runs with Lean 4.35.0 and its standard library alone. It proves the exponent correspondence in every odd degree, lists the six admissible monomials of the first quintic component and checks that the two cut orders give exactly seven distinct patterns and five totals under the stated arithmetic restrictions. [View the successful run](https://github.com/Autio/reversible-quintics/actions/runs/51312299162).
 
 ```sh
 lean --trust=0 FiniteCases.lean
 ```
 
-**[SquareReduction.lean](SquareReduction.lean)** uses the [upstream statement](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/Statement.lean). The count theorem takes two analytic hypotheses. `AxisAvoidance` says an isolated cycle lies in an open quadrant. `BranchTransfer` says the squaring map preserves isolation in both directions. Given these and Gerko’s quadratic claim, [Lean checked the deduction](https://github.com/Autio/reversible-quintics/actions/runs/51313205232) of the bound and attainment in square coordinates in `sharp_of_claim`.
+**[Transfer.lean](Transfer.lean)** proves an exact counting identity. Write $a=(a_1,a_2)$ for the offset in the shifted square map and $V$ for any real planar quadratic field. Then
 
-**[ReversibleQuintics.lean](ReversibleQuintics.lean)** connects the reduction to Gerko’s proof. The two analytic hypotheses remain open. The angle obstruction and the geometry of the cuts are written arguments. See the [verification guide](VERIFICATION.md) for what each run establishes.
+$$
+\#\mathrm{cycles}(\mathrm{pull}_a V) =
+4\,\#\{C\in\mathrm{cycles}(V) : C\subset (a_1,\infty)\times(a_2,\infty)\}.
+$$
+
+Here an isolated periodic orbit must have an open neighborhood meeting no other periodic orbit. The identity `exact_count` uses that strong definition and does not assume a bound on the number of quadratic cycles. The factor four comes from the four independent sign choices for the square roots. The upper bound and attainment in square coordinates follow from this identity and [Gerko’s quadratic claim](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/Statement.lean).
+
+| Proof file | What it establishes |
+| --- | --- |
+| [Axis.lean](Axis.lean) | Two hits of a reversing line force a period. Perturbing the initial point along that line rules out isolation. |
+| [Clock.lean](Clock.lean) and [Branches.lean](Branches.lean) | The shifted square map and each signed inverse carry periodic paths to periodic paths, including when time reverses. |
+| [LocalIsolation.lean](LocalIsolation.lean) | A closed set that locally follows the quadratic flow near an isolated cycle cannot approach it arbitrarily closely without touching it. |
+| [Transfer.lean](Transfer.lean) | Both directions of isolation transfer, the count formula and the deduction of the sharp bound from the quadratic claim. |
+
+[Inspect the Lean run](https://github.com/Autio/reversible-quintics/actions/runs/51319125130). The analytic proofs use the upstream definitions and return-section results. [ReversibleQuintics.lean](ReversibleQuintics.lean) imports the full upstream proof to supply `Palomar.bound`. Its [end-to-end build](https://github.com/Autio/reversible-quintics/actions/workflows/lean.yml) is separate. The arbitrary-angle argument, geometric realization of the cuts and the enclosures for the specific rational witness remain written arguments. See the [verification guide](VERIFICATION.md).
 
 ## Review requested
 
@@ -55,6 +71,6 @@ lean --trust=0 FiniteCases.lean
 1. Does the [axis-crossing argument](NOTE.md#1-a-limit-cycle-avoids-every-reversing-axis) cover a nonhyperbolic closed orbit?
 2. Can a different periodic orbit meet a neighborhood of a lifted cycle while leaving its quadrant? The [return-map argument](NOTE.md#3-exact-reduction-to-a-quadratic-field) addresses this stronger notion of isolation.
 
-Lean contributions can target either hypothesis in `SquareReduction.lean`. Use the original definition of `QuadraticODE.cycles`, keep the theorem statement intact and include the axiom report for the new lemma.
+Next formalization targets include the angle obstruction for arbitrary reflecting lines and the enclosure estimates for `example16`. Keep the original definition of `QuadraticODE.cycles` and include the axiom report for any new lemma.
 
 OpenAI Codex developed the argument and prepared the materials under human direction. The cited authors have not been asked to endorse this draft.
