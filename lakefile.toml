@@ -12,3 +12,18 @@ name = "ReversibleQuintics"
 
 [[lean_lib]]
 name = "SquareReduction"
+
+[[lean_lib]]
+name = "Axis"
+
+[[lean_lib]]
+name = "Clock"
+
+[[lean_lib]]
+name = "Branches"
+
+[[lean_lib]]
+name = "LocalIsolation"
+
+[[lean_lib]]
+name = "Transfer"

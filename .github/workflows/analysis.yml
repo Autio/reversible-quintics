@@ -1,7 +1,7 @@
 name: Analytic proofs
 on:
   push:
-    paths: ['Axis.lean', 'Branches.lean', 'Clock.lean', 'SquareReduction.lean', '.github/workflows/analysis.yml', 'lakefile.toml']
+    paths: ['Axis.lean', 'LocalIsolation.lean', 'Transfer.lean', 'Branches.lean', 'Clock.lean', 'SquareReduction.lean', '.github/workflows/analysis.yml', 'lakefile.toml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,17 +15,30 @@ jobs:
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build dependencies
+      - name: Resolve pinned sources
         run: |
           lake update
           lake exe cache get
-          lake build +FourCycles.PolynomialField +SquareReduction
+      - name: Reuse the same pinned upstream modules
+        uses: actions/cache/restore@v4
+        id: restore
+        with:
+          path: .lake/packages/fourCycles/.lake/build
+          key: four-cycles-${{ runner.os }}-${{ hashFiles('lean-toolchain','lakefile.toml') }}
+      - name: Build dependencies
+        run: lake build +FourCycles.PolynomialField +FourCycles.CycleIsolation +SquareReduction
+      - name: Save pinned upstream modules
+        if: steps.restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/packages/fourCycles/.lake/build
+          key: ${{ steps.restore.outputs.cache-primary-key }}
       - name: Kernel check
         shell: bash
         run: |
           status=0
-          for file in Axis.lean Clock.lean Branches.lean; do
-            lake env lean --trust=0 "$file" | tee -a report || status=1
+          for file in Axis Clock LocalIsolation Branches; do
+            lake env lean --trust=0 -o ".lake/build/lib/lean/$file.olean" "$file.lean" | tee -a report || status=1
           done
           if test "$status" -ne 0; then exit 1; fi
           if grep -F 'sorryAx' report; then exit 1; fi

@@ -1,4 +1,5 @@
-import SquareReduction
+import Axis
+import Clock
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-! Quadrant coordinates and their action on periodic trajectory images. -/
@@ -16,14 +17,14 @@ def lift (a : Point) (s : SignPair) (w : Point) : Point :=
 theorem lift_cont (a : Point) (s : SignPair) : Continuous (lift a s) := by
   rcases s with ⟨i,j⟩
   unfold lift
-  cases i <;> cases j <;> simp only [root,Bool.false_eq_true,if_false,if_true] <;> fun_prop
+  cases i <;> cases j <;> simp only [root,Bool.false_eq_true,ite_false,ite_true] <;> fun_prop
 
 theorem box_open (a : Point) : IsOpen (box a) :=
   (isOpen_lt continuous_const continuous_fst).inter (isOpen_lt continuous_const continuous_snd)
 
 theorem sector_open (s : SignPair) : IsOpen (sector s) := by
   rcases s with ⟨i,j⟩
-  cases i <;> cases j <;> simp [sector,setOf_and] <;>
+  cases i <;> cases j <;> simp [sector,ofPred_and] <;>
     apply IsOpen.inter <;> apply isOpen_lt <;> fun_prop
 
 theorem square_cont (a : Point) : Continuous (square a) := by unfold square; fun_prop
@@ -38,7 +39,7 @@ theorem root_pos (i : Bool) {x : ℝ} (hx : 0 < x) :
 theorem root_inv (i : Bool) {x : ℝ} (hx : if i then 0 < x else x < 0) : root i (x^2) = x := by
   cases i <;> simp [root,Real.sqrt_sq_eq_abs] at hx ⊢
   · rw [abs_of_neg hx,neg_neg]
-  · exact abs_of_pos hx
+  · exact hx.le
 
 theorem lift_square (a : Point) {s : SignPair} {x : Point} (hx : x ∈ sector s) :
     lift a s (square a x) = x := by
@@ -65,7 +66,7 @@ theorem square_box (a : Point) {s : SignPair} {x : Point} (hx : x ∈ sector s) 
 theorem rootD (i : Bool) {f : ℝ → ℝ} {d t : ℝ} (hd : HasDerivAt f d t) (hx : 0 < f t) :
     HasDerivAt (fun u => root i (f u)) (d / (2 * root i (f t))) t := by
   cases i
-  · simpa [root] using (hd.sqrt hx.ne').neg
+  · simpa [root,div_neg,Pi.neg_def] using (hd.sqrt hx.ne').neg
   · exact hd.sqrt hx.ne'
 
 def speed (x : Point) : ℝ := 2*x.1*x.2
@@ -95,5 +96,70 @@ theorem liftD {a : Point} (s : SignPair) {v : VF} {z : ℝ → Point} {t : ℝ}
   apply Prod.ext <;> simp [speed,lift] <;> field_simp
 
 
-#print axioms liftD
+theorem fromQuadrant {a : Point} {v : VF} {s : SignPair} {C : Set Point}
+    (hc : closedOrbit (pull a v) C) (hsub : C ⊆ sector s) :
+    closedOrbit v (square a '' C) := by
+  obtain ⟨z,hz,⟨i,j,hij⟩,⟨T,ht,hp⟩,rfl⟩ := hc
+  rw [← range_comp]
+  refine retime (f := speed ∘ z) ht ?_ ?_ (speed_cont.comp (Sol.cont hz)) ?_ ?_ ?_
+  · intro x; simp [hp x]
+  · refine ⟨i,j,?_⟩
+    intro he
+    have hh := congrArg (lift a s) he
+    simp only [Function.comp_apply,lift_square a (hsub (mem_range_self i)),
+      lift_square a (hsub (mem_range_self j))] at hh
+    exact hij hh
+  · intro x; simp [hp x]
+  · intro x; exact speed_ne (hsub (mem_range_self x))
+  · intro x; exact projection a v (hz x)
+
+theorem toQuadrant {a : Point} {v : VF} (s : SignPair) {D : Set Point}
+    (hd : closedOrbit v D) (hsub : D ⊆ box a) :
+    closedOrbit (pull a v) (lift a s '' D) := by
+  obtain ⟨z,hz,⟨i,j,hij⟩,⟨T,ht,hp⟩,rfl⟩ := hd
+  rw [← range_comp]
+  have hs (x) := hsub (mem_range_self x)
+  have hn (x) := speed_ne (lift_sector s (hs x))
+  refine retime (f := fun t => (speed (lift a s (z t)))⁻¹) ht ?_ ?_ ?_ ?_ ?_ ?_
+  · intro x; simp [hp x]
+  · refine ⟨i,j,?_⟩
+    intro he
+    have hh := congrArg (square a) he
+    simp only [Function.comp_apply,square_lift s (hs i),square_lift s (hs j)] at hh
+    exact hij hh
+  · exact (speed_cont.comp ((lift_cont a s).comp (Sol.cont hz))).inv₀ hn
+  · intro x; simp [hp x]
+  · intro x; exact inv_ne_zero (hn x)
+  · intro x; exact liftD s (hz x) (hs x)
+
+theorem piece_eq {a : Point} (s : SignPair) {D : Set Point} (hd : D ⊆ box a) :
+    piece a (s,D) = lift a s '' D := by
+  apply Subset.antisymm
+  · intro x hx
+    exact ⟨square a x,hx.2,lift_square a hx.1⟩
+  · rintro _ ⟨x,hx,rfl⟩
+    refine ⟨lift_sector s (hd hx),?_⟩
+    change square a (lift a s x) ∈ D
+    rwa [square_lift s (hd hx)]
+
+theorem unlift (a : Point) {s : SignPair} {C : Set Point} (hc : C ⊆ sector s) :
+    lift a s '' (square a '' C) = C := by
+  ext x
+  constructor
+  · rintro ⟨_,⟨y,hy,rfl⟩,rfl⟩
+    rwa [lift_square a (hc hy)]
+  · intro hx
+    exact ⟨_,mem_image_of_mem _ hx,lift_square a (hc hx)⟩
+
+theorem relift {a : Point} (s : SignPair) {D : Set Point} (hd : D ⊆ box a) :
+    square a '' (lift a s '' D) = D := by
+  ext x
+  constructor
+  · rintro ⟨_,⟨y,hy,rfl⟩,rfl⟩
+    rwa [square_lift s (hd hy)]
+  · intro hx
+    exact ⟨_,mem_image_of_mem _ hx,square_lift s (hd hx)⟩
+
+#print axioms fromQuadrant
+#print axioms toQuadrant
 end ReversibleQuintics

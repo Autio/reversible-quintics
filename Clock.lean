@@ -1,4 +1,5 @@
 import SquareReduction
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
@@ -24,7 +25,7 @@ theorem posClock {v : VF} {z : ℝ → Point} {f : ℝ → ℝ} {T : ℝ}
   let τ := fun t => ∫ x in (0:ℝ)..t, f x
   have hd (t) : HasStrictDerivAt τ (f t) t := clockStrict f hc 0 t
   have hm : StrictMono τ := strictMono_of_hasDerivAt_pos (fun t => (hd t).hasDerivAt) hpos
-  have hc' : Continuous τ := continuous_iff_continuousAt.mpr fun t => (hd t).continuousAt
+  have hc' : Continuous τ := continuous_iff_continuousAt.mpr fun t => (hd t).hasDerivAt.continuousAt
   have hs : Function.Surjective τ := hc'.surjective
     (hf.tendsto_atTop_intervalIntegral_of_pos' (hc.intervalIntegrable _ _) hpos ht)
     (hf.tendsto_atBot_intervalIntegral_of_pos' (hc.intervalIntegrable _ _) hpos ht)

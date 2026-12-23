@@ -245,7 +245,10 @@ def slide (b : Bool) (x : Point) (u : ℝ) : Point :=
 
 theorem nearby (b : Bool) {x : Point} (hx : coord b x = 0) (P : Point → Prop)
     (h : ∀ᶠ y in 𝓝 x, P y) : ∃ y, P y ∧ coord b y = 0 ∧ y ≠ x := by
-  have hc : Continuous (slide b x) := by unfold slide; cases b <;> simp <;> fun_prop
+  have hc : Continuous (slide b x) := by
+    cases b
+    · exact (continuous_const.add continuous_id).prodMk continuous_const
+    · exact continuous_const.prodMk (continuous_const.add continuous_id)
   have h0 : slide b x 0 = x := by cases b <;> simp [slide]
   have hev : ∀ᶠ u in 𝓝 (0:ℝ), P (slide b x u) :=
     (hc.continuousAt.tendsto (x := 0)).eventually (by rwa [h0])
