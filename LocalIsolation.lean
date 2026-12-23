@@ -155,9 +155,11 @@ theorem reach_section (s : Section F Γ) (ho : IsOpen V) (hV : Γ ⊆ V)
     (s.B.smooth_point.of_le le_top).contDiffAt hfix hT.2 htrans
   have hc1 : ContinuousAt (fun x => (τ x).1) (z 0) := hc.continuousAt.fst
   have ht0 : 0 < (τ (z 0)).1 := by rw [hτ]; exact ht
-  have hstay := arc_mem (ψ:=ψ) ht0 hc1 ho (by
-    rw [hτ]
+  have hstay := arc_mem (p:=z 0) (τ:=fun x => (τ x).1) (ψ:=ψ) ht0 hc1 ho (by
     intro t h
+    change t ∈ Icc 0 (τ (z 0)).1 at h
+    rw [hτ] at h
+    change t ∈ Icc 0 T at h
     exact ⟨(hb t ⟨by linarith [h.1],by linarith [h.2]⟩).1.continuousAt,
       (hbase t h).symm ▸ hV (him t)⟩)
   have hwidth : ∀ᶠ y in 𝓝 (z 0), (τ y).2 ∈ Ioo (-r) r :=
@@ -210,10 +212,10 @@ theorem local_isolation (hc : Γ ∈ F.cycles) (ho : IsOpen V) (hV : Γ ⊆ V) :
     have hall : ∀ y ∈ Γ, W ∈ 𝓝 y := by
       obtain ⟨z,hz,_,⟨T,ht,hp'⟩,he⟩ := hc.1
       intro y hy
-      rw [← he] at hs hy
-      obtain ⟨u,rfl⟩ := hy
-      rw [← hp'.image_Ioc ht u] at hs
-      obtain ⟨t,htt,hit⟩ := hs
+      have hB : s.B.point 0 ∈ range z := he.symm.subset hs
+      obtain ⟨u,rfl⟩ := (show y ∈ range z from he.symm.subset hy)
+      rw [← hp'.image_Ioc ht u] at hB
+      obtain ⟨t,htt,hit⟩ := hB
       have reach := reach_section s ho hV hr (z := fun a => z (a+u))
         (sub_pos.mpr htt.1) (fun a _ => hz.shift u a)
         (fun a => he.subset (mem_range_self (a+u))) (by simpa using hit)

@@ -111,7 +111,11 @@ theorem project_cycle {a : Point} {v : VF} (hv : quadratic v) {s : SignPair} {C 
   · intro E he he'
     have hbox : E ⊆ box a := he'.trans inter_subset_left
     have hl := toQuadrant (v := F.eval) s he hbox
-    have eq := hi _ hl (image_subset_iff.mpr (he'.trans inter_subset_right))
+    have hm : (lift a s '' E ∩ U).Nonempty := by
+      obtain ⟨z,_,_,_,hz⟩ := he
+      have hh : z 0 ∈ E := hz.subset (mem_range_self 0)
+      exact ⟨_,mem_image_of_mem _ hh,(he' hh).2⟩
+    have eq := hi _ hl hm
     rw [← eq,relift s hbox]
 
 theorem lift_cycle {a : Point} {v : VF} (hv : quadratic v) (s : SignPair)
