@@ -16,3 +16,18 @@ jobs:
       - run: python scripts/check.py > actual.txt
       - run: diff -u checks/results.txt actual.txt
       - run: node scripts/check-atlas.mjs
+  finite-lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Kernel-check exponent and nesting arithmetic
+        run: |
+          lean --version
+          lean --trust=0 -DwarningAsError=true FiniteCases.lean | tee lean-report.txt
+          if grep -F 'sorryAx' lean-report.txt; then exit 1; fi
+        shell: bash
