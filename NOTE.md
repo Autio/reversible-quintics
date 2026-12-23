@@ -1,8 +1,10 @@
 # Sixteen limit cycles and seven nesting patterns for quintics with two reversing reflections
 
-*Research draft · 23 December 2026 · Mathematical argument for review. Lean checks the square-coordinate counting identity, the sharp bound and the one-parameter result. The full classification remains under review. Priority is unconfirmed.*
+*Draft of 23 December 2026*
 
-[Formal verification status](VERIFICATION.md) · [Lean count theorem](Transfer.lean)
+There are two questions here. How many limit cycles can a quintic system with two reversing reflections have? And how many different ways can those cycles be nested?
+
+For the first question, [the Lean proof](Transfer.lean) counts the cycles after the coordinate axes have been fixed and the field has been written in the form in §3. The [example at the end](#one-parameter-gives-every-total) shows how the count changes when just one offset varies. The argument for arbitrary axes in §2 and the geometry of the seven arrangements in §4 still need to be formalized. The [verification guide](VERIFICATION.md) lists the precise statements.
 
 ## Statement
 
@@ -12,7 +14,7 @@ Let $F$ be a real planar polynomial vector field of total degree at most five. A
 F(Rz)=-DR\,F(z).
 ```
 
-Thus reflection takes a solution at time $t$ to a solution at time $-t$. Count distinct images of isolated nonconstant periodic solutions. A nest of size $j$ consists of $j$ nested cycles surrounding the same equilibrium. Separate nests in the table have disjoint outer disks.
+In other words, if $z(t)$ is a solution, then so is $Rz(-t)$. We count each isolated nonconstant periodic orbit once, regardless of its starting point or parametrization. A nest of size $j$ consists of $j$ nested cycles surrounding the same equilibrium. Separate nests in the table have disjoint outer disks.
 
 **Proposed theorem.** Suppose $F$ has at least two distinct reversing axes. If there is a limit cycle, there are exactly two reversing axes and they are perpendicular. The sharp upper bound is **16**. For perpendicular axes the following table is exhaustive, and every entry is attained. The four quadrants always have the same pattern.
 
@@ -24,7 +26,7 @@ Thus reflection takes a solution at time $t$ to a solution at time $-t$. Count d
 | 12 | 3 | 3 or 2 + 1 |
 | 16 | 4 | 3 + 1 |
 
-Patterns record nesting only. They do not distinguish stability, orientation, or separatrix connections. The bound concerns only this symmetry class. Unrestricted quintics can have more cycles.
+The table records only which curves enclose which others. Two pictures count as the same if they differ only in stability, orientation or separatrix connections. The symmetry assumption matters. Unrestricted quintics can have more than sixteen cycles.
 
 ## Proof
 
@@ -61,7 +63,7 @@ Every field of this form has the stated reversibilities. Write $V=(P,Q)$. In eac
 
 The scalar has constant nonzero sign on each quadrant. Its absolute value is bounded away from zero on a compact periodic orbit there. It changes the period and may reverse orientation.
 
-For precision about isolation, choose a short transverse arc and a thin neighborhood of one circuit entirely inside the quadrant. The local first-return germs for corresponding orbits are conjugate, with inversion when $xy<0$. A periodic orbit is isolated exactly when its return fixed point is isolated. Indeed accumulation of fixed points gives nearby periodic orbits, and any nearby periodic orbit meeting a sufficiently short transverse arc meets it only once per primitive traversal. The latter follows since crossings have the same direction along the arc while successive intersections of an oriented Jordan curve with a transverse segment alternate direction. A flow box and continuous dependence take points near any part of the orbit to that arc. This also handles the strong isolation convention in Gerko's statement, where one excludes other periodic orbits even meeting an open neighborhood. Simply counting orbits contained in an open quadrant without checking isolation would leave a gap.
+There is a small trap here. A second closed orbit might come near our orbit and then leave the quadrant. To deal with this, choose a short transverse arc and a thin neighborhood of one circuit entirely inside the quadrant. The local first-return germs for corresponding orbits are conjugate, with inversion when $xy<0$. A periodic orbit is isolated exactly when its return fixed point is isolated. Indeed accumulation of fixed points gives nearby periodic orbits, and any nearby periodic orbit meeting a sufficiently short transverse arc meets it only once per primitive traversal. The latter follows since crossings have the same direction along the arc while successive intersections of an oriented Jordan curve with a transverse segment alternate direction. A flow box and continuous dependence take points near any part of the orbit to that arc. Thus we can rule out every other periodic orbit that meets a sufficiently small neighborhood, as required by Gerko’s definition of isolation.
 
 Thus, writing $\mathcal C$ for the set of limit cycles,
 
@@ -73,13 +75,18 @@ The correspondence respects interiors and nesting. Each bounded disk stays in it
 
 **How the formal proof handles isolation.** The proof of [local isolation](LocalIsolation.lean) works in any open set containing an isolated quadratic cycle. Consider a closed set that locally contains the trajectories through its points inside that open set. If this set passes sufficiently near the cycle it must hit a short transverse section. Take a nearest hit to the central fixed point. If one return lands closer, minimality fails. If the return lands farther away, monotonicity and continuity give a closer preimage, also a contradiction. Thus the closed set meets the cycle. Applied to the inverse image of a competing closed curve under the signed square root, this argument controls even curves leaving the quadrant. The [Lean proof](Transfer.lean) uses the return sections developed by Gerko [1].
 
-### 4. One witness realizes the entire table
+### 4. How to obtain all seven arrangements
 
-Choose a quadratic field with four limit cycles from [1]. Call the three nested closed disks $K_1\subset\operatorname{int}K_2\subset K_2\subset\operatorname{int}K_3$ (innermost first) and the separate disk $B$. The compact convex sets $K_3$ and $B$ are disjoint. Choose an affine coordinate $u$ strictly separating them, with $\max_{K_3}u<\min_B u$. Translate an independent coordinate $v$ so all four disks lie in $v>0$.
+Use the example below. Three cycles lie near the origin and the fourth lies to their right. By the equality case of [1], three cycles are nested and the fourth is separate. The coordinate bounds below tell us which is which. A vertical line between $u=1/100$ and $u=3/100$ separates the three small curves from the fourth, and separates their interiors as well.
 
-Use affine coordinates $(u-c,v)$ on the quadratic plane, transforming the velocity by the same linear part. The positive quadrant now selects precisely the disks contained in $u>c$. As $c$ decreases, the separate disk enters first, followed by $K_1,K_2,K_3$ in that order. Their minima are strictly ordered because the containments are interior. We obtain the patterns empty, 1, 1 + 1, 2 + 1 and 3 + 1. With $(c-u,v)$ instead, increasing $c$ first admits $K_1,K_2,K_3$ in succession before $B$, giving the missing 2 and 3. Choose thresholds strictly between extrema. A cut disk cannot contribute an additional isolated orbit by steps 1 and 3.
+Write $K_1,K_2,K_3$ for the nested closed disks, starting with the smallest, and $B$ for the separate disk. Put $w=v+20{,}000{,}001$ so that all four disks lie in $w>0$. We can now make the two cuts quite explicitly. In each change of coordinates we also transform the velocity by the linear part of the change.
 
-Affine changes preserve degree. The witness has exact degree two since an affine-linear flow has no isolated periodic solution (scale a periodic orbit about its time average, an equilibrium). Its lifts therefore have exact degree five. This proves sharpness and all seven realizations.
+* In coordinates $(u-c,w)$, decrease $c$ from the right. The disk $B$ is the first to lie entirely in the positive quadrant. Next come $K_1,K_2,K_3$, in that order. This gives the empty picture, then $1$, $1+1$, $2+1$ and $3+1$.
+* In coordinates $(c-u,w)$, increase $c$ from the left. The three nested disks enter before $B$. This gives the two missing pictures, $2$ and $3$.
+
+Why can we get between successive disks? Each smaller disk lies strictly inside the next one, so its minimum first coordinate is strictly larger and its maximum is strictly smaller. Choose each cut between consecutive extrema. Sections 1 and 3 rule out any extra limit cycle from a curve that meets the cut.
+
+An affine change of coordinates preserves degree. The quadratic example has degree exactly two. Indeed, scaling a periodic orbit of an affine field about its time average, which is an equilibrium, would give arbitrarily close periodic orbits. After the square substitution the quadratic terms give terms of degree five. Thus all seven arrangements occur already in degree five.
 
 ## An explicit rational quintic with sixteen limit cycles
 
@@ -99,13 +106,13 @@ Put $u=x^2-1$ and $v=y^2-20{,}000{,}001$. The witness is
 \dot x=yP(u,v),\qquad \dot y=xQ(u,v).
 ```
 
-It is important to keep the powers of ten exact. Rounding them away changes the field.
+Keep the powers of ten as fractions. For example, rounding $a$ to $5$ would erase the perturbation $10^{-56}$.
 
 Here is why these particular offsets suffice. The upstream proof of [Shi.primary](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/Shi.lean) uses three disjoint open barrier bands. In [StarAnnulus](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/StarAnnulus.lean), `nest_in_annulus` places the corresponding curves at radius below $R=2/10^{14}$. The coordinate estimate `Data.axes` used in `annulus_compact` bounds each absolute coordinate by that radius. The time rescaling in [StarCycles](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/StarCycles.lean) leaves the images unchanged.
 
 The fourth curve comes from the translated set $K$ in [FourLower](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/FourLower.lean). After translation, `floor_bound` gives $u\ge 3/100$, while the left guard gives $v\ge-20{,}000{,}000$. All four curves therefore lie strictly in the image of each shifted square branch. The quadratic upper bound and step 3 give exactly sixteen isolated cycles of the displayed quintic. No count of nonisolated periodic orbits is asserted.
 
-These bounds come from the intermediate constructions. The upstream headline theorem alone gives no bounding box. [Witness.lean](Witness.lean) keeps the coordinate estimates in the formal proof, matches the displayed expression to the stored field and proves the count. See the [upstream attribution](THIRD_PARTY.md).
+Knowing there are four cycles tells us nothing about their coordinates. That is why we use the intermediate estimates in Gerko’s proof. [Witness.lean](Witness.lean) keeps the coordinate estimates in the formal proof, matches the displayed expression to the stored field and proves the count. See the [upstream attribution](THIRD_PARTY.md).
 
 ## One parameter gives every total
 
@@ -117,7 +124,7 @@ N(c)=4\,|\{C:m(C)>c\}|.
 
 The strict inequality matters. A curve touching the boundary does not give an isolated cycle under the square construction.
 
-**The four thresholds are distinct.** Three cycles lie in the square $|u|,|v|<1/100$. At any leftmost point of a periodic trajectory, its horizontal velocity vanishes. For leftmost points $(u,v)$ and $(u,w)$ at the same horizontal coordinate, subtraction gives
+Could the count jump straight from sixteen to eight? That would require two different cycles to have the same leftmost coordinate. Three cycles lie in the square $|u|,|v|<1/100$. At any leftmost point of a periodic trajectory, its horizontal velocity vanishes. For leftmost points $(u,v)$ and $(u,w)$ at the same horizontal coordinate, subtraction gives
 
 ```math
 0=P(u,v)-P(u,w)=(v-w)(1+v+w-bu).
@@ -127,15 +134,15 @@ Since $24<b\le25$, the second factor is strictly greater than $73/100$. Thus $v=
 
 It follows that, in increasing order of $c$, the count is $16,12,8,4,0$. Each total holds on a nondegenerate closed interval with rational endpoints by density of the rationals. For example $c=-1$ gives sixteen, and throughout $[1/100,2/100]$ the separate cycle alone qualifies, giving four. Each rational offset gives rational coefficients. The $y^5$ coefficient in the first component is one for every $c$.
 
-This proves that one parameter realizes every **total** possible under the square construction. It does not settle the geometry of all seven nesting arrangements. The figure in the [interactive explanation](https://autio.github.io/ai-science/reversible-quintics/#cut) shows the ordering only.
+Varying $c$ in this one family is enough for all five counts. To get both ways of arranging twelve cycles we used the second cut in §4 as well. The [slider](https://autio.github.io/ai-science/reversible-quintics/#cut) illustrates the order in which the loops meet the first cut. Its scale is arbitrary.
 
 ## Attribution and scope
 
 Christopher and Lloyd introduced the replication method in 1995. Kooij and Zegeling [2] give the two-axis system and the shifted square substitution. Li, Chan and Chung [5, Lemma 2] obtain four copies of existing cycles in a class of perturbed Hamiltonian systems for a sufficiently large shift. Eshkobilov, Kadyrov and Mamayusupov [4] study general replication bounds. Gerko [1] supplies the sharp quadratic bound, the equality case and a formalized four-cycle example.
 
-The result to compare with earlier work is the **exact count at every offset** for one fixed example. In particular, the four transitions occur separately, the count at contact is the lower count, and each possible total persists on an interval with distinct rational endpoints. The Lean proof also shows that sixteen is the sharp maximum for the square construction. The angle obstruction and the geometry of the seven patterns are separate proposals awaiting formal verification.
+We have been looking for an earlier treatment of what happens as the shift varies through **all** real values. In particular, does an earlier paper give the count at contact and show that the four changes occur separately for the same example? A search of GitHub, arXiv, Hexagon and web-indexed papers through 23 December 2026 turned up no such statement. We may have missed one. [A reference would be welcome](https://github.com/Autio/reversible-quintics/issues/1).
 
-OpenAI Codex developed the argument and prepared the materials under human direction. Searches of public GitHub repositories, arXiv, Hexagon and web-indexed literature through 23 December 2026 found no earlier statement of this precise one-parameter result. That search cannot establish priority. [Please share earlier references or an independent check](https://github.com/Autio/reversible-quintics/issues/1).
+Petri Mikael Autio directed this project. OpenAI Codex developed the argument and prepared the text and formalization.
 
 1. Alex Gerko, [*Four Limit Cycles for Planar Quadratic Vector Fields*](https://hexagonmath.org/2612.01431v1), especially Lemmas 2.1–2.2 and Theorem 1.1. [Pinned Lean proof](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/Solution.lean) and [geometric definitions](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/Orbits.lean).
 2. R. E. Kooij and A. Zegeling, [*Coexistence of Centers and Limit Cycles in Polynomial Systems*](https://doi.org/10.1216/rmjm/1022009285), Rocky Mountain J. Math. 30 (2000), §8, especially (8.2) and the construction attributed there to C. J. Christopher and N. G. Lloyd (1995).

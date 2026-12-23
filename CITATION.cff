@@ -1,7 +1,8 @@
 cff-version: 1.2.0
-message: "Please describe this work as a research draft with a partial Lean formalization."
+message: "Please cite this draft and include the version you checked."
 title: "Sixteen limit cycles and seven nesting patterns for quintics with two reversing reflections"
 type: software
+license-url: "https://github.com/Autio/reversible-quintics/blob/main/LICENSE"
 repository-code: "https://github.com/Autio/reversible-quintics"
 url: "https://autio.github.io/ai-science/reversible-quintics/"
 authors:

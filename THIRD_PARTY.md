@@ -1,13 +1,13 @@
-# Upstream proof and attribution
+# What we used from Alex Gerko’s proof
 
-This project builds on [Alex Gerko’s formal proof of the quadratic bound](https://github.com/agerko1729/hilbert-16-quadratic/tree/01071278ca1967fa0933a0a9ba58d9a193069f71).
+The bound of four for quadratic fields comes from [Alex Gerko’s formal proof of the quadratic bound](https://github.com/agerko1729/hilbert-16-quadratic/tree/01071278ca1967fa0933a0a9ba58d9a193069f71).
 The `band_cycle`, `three_near` and `one_far` proofs in [Witness.lean](Witness.lean) adapt parts of the arguments in
 [StarCycles.lean](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/StarCycles.lean),
 [Shi.lean](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/Shi.lean) and
 [FourLower.lean](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/FourCycles/FourLower.lean).
-The adaptations keep the bounds on the coordinates so they can be used to select cycles by a vertical cut.
+We kept track of the coordinates of the cycles because we needed to know which side of a moving line they lie on.
 [LocalIsolation.lean](LocalIsolation.lean) builds on Gerko’s construction of return sections.
-The notice below applies to upstream material.
+Gerko’s material remains under the 0BSD terms below. The [project license](LICENSE) applies to our original contributions.
 
 ## Gerko’s [0BSD notice](https://github.com/agerko1729/hilbert-16-quadratic/blob/01071278ca1967fa0933a0a9ba58d9a193069f71/LICENSE)
 

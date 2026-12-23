@@ -1,6 +1,10 @@
-# Proof obligations and reproducibility
+# Checking the proofs
 
-## Evidence by claim
+If you want to check the drop from sixteen to twelve, start with [`shi_staircase`](Witness.lean). It counts the thresholds strictly to the right of the cut. The word “strictly” decides what happens at contact. [Step 4](#4-a-rational-example-and-a-one-parameter-family) lists the statements for that example.
+
+For the upper bound of sixteen, the key distinction is between counting the copies and bounding the number of original cycles. The first step works for any quadratic field, before we use Gerko’s theorem. The second uses his bound of four.
+
+## Which claims have been checked?
 
 | Claim | Current evidence | Remaining work |
 | --- | --- | --- |
@@ -14,9 +18,9 @@
 | Explicit example | [Lean proof of example16_eq and example16_count](Witness.lean) including the four enclosures | Independent comparison with the printed field |
 | One varying offset | [Lean proof of shi_staircase, shi_intervals and square_spectrum](Witness.lean) | The four numerical thresholds are unspecified |
 
-The exact script checks the consequences of the quoted enclosure bounds. It does not derive those bounds or integrate trajectories. The script compares a direct formula with a separate transcription of the upstream tuple. Both transcriptions need human review. The count of circles in the schematic is a consistency check only.
+[The Python script](scripts/check.py) takes the bounds on the coordinates as inputs and checks that the chosen shifts leave enough room. It also compares two ways of writing the same polynomial. To see where the coordinate bounds themselves come from, read [Witness.lean](Witness.lean). Counting the circles drawn by the interactive page only tests the diagram.
 
-## Four levels of Lean verification
+## Running the checks
 
 ### 1. Exponents and pattern arithmetic
 
@@ -26,7 +30,7 @@ From the repository root with elan installed, run
 lean --trust=0 -DwarningAsError=true FiniteCases.lean
 ```
 
-[Lean 4.35.0 checked all seven results](https://github.com/Autio/reversible-quintics/actions/runs/51312299162/job/158514340468). The axiom reports list only `propext`, `Classical.choice` and `Quot.sound` or no axioms at all. The input to `seven_patterns` consists of inequalities on two sorted nest sizes, plus the 3 + 1 equality rule. The input to `sweep_iff` describes prefixes of BAAA and AAAB. Both the restrictions and the existence of these geometric cuts require separate proofs for actual periodic orbits.
+[Lean 4.35.0 checked all seven results](https://github.com/Autio/reversible-quintics/actions/runs/51312299162/job/158514340468). The axiom reports list only `propext`, `Classical.choice` and `Quot.sound` or no axioms at all. In `seven_patterns` we assume bounds on two nest sizes and the rule that four cycles split as 3 + 1. In `sweep_iff`, A denotes a member of the triple and B the separate cycle. Reading BAAA or AAAB one letter at a time gives seven different pictures in all. Showing that the actual curves occur in those orders is a geometric question.
 
 ### 2. Analytic transfer and exact count
 
@@ -49,9 +53,9 @@ sharp_from_quadratic (bound : QuadraticODE.Claim) : SharpSquareBound
 
 [SquareReduction.lean](SquareReduction.lean) defines the propositions and proves the abstract counting step. [Transfer.lean](Transfer.lean) supplies the two analytic arguments. The count theorem uses no numerical upper bound. The sharpness theorem uses the quadratic bound and attainment in `QuadraticODE.Claim`.
 
-For the delicate direction, a competing closed curve can leave the chosen quadrant. Its preimage under the continuous signed square root is closed. Inside the open box this set locally follows the quadratic flow by uniqueness and a change of time. The [local isolation lemma](LocalIsolation.lean) forces it to meet the original quadratic cycle. Lifting the common point and applying uniqueness upstairs identifies the competing curve with the given one. This argument uses Gerko’s return sections and strict return monotonicity.
+Why is [LocalIsolation.lean](LocalIsolation.lean) needed? A second closed curve could pass near the cycle and then leave the quadrant. Its preimage under the continuous signed square root is closed. Inside the open box this set locally follows the quadratic flow by uniqueness and a change of time. The [local isolation lemma](LocalIsolation.lean) forces it to meet the original quadratic cycle. Lifting the common point and applying uniqueness upstairs identifies the competing curve with the given one. This argument uses Gerko’s return sections and strict return monotonicity.
 
-### 3. Full upstream proof and wrapper
+### 3. The sharp upper bound
 
 With enough disk space for Mathlib and the upstream development, run
 
@@ -81,7 +85,7 @@ After the build in step 3 run
 lake env lean --trust=0 Witness.lean
 ```
 
-[The witness check](https://github.com/Autio/reversible-quintics/actions/runs/51334989410) imports the full theorem and checks the new file with the kernel. See the [selected output](checks/witness.txt) and [attribution](THIRD_PARTY.md).
+The [v0.2.0 run](https://github.com/Autio/reversible-quintics/actions/runs/51336394634) checks the example against Gerko’s full proof. The repository also contains [selected output](checks/witness.txt) and [a list of proofs adapted from Gerko’s files](THIRD_PARTY.md).
 
 | Theorem | Scope |
 | --- | --- |
@@ -94,14 +98,15 @@ lake env lean --trust=0 Witness.lean
 | `shi_intervals` | Every total persists on a closed interval with distinct rational endpoints |
 | `square_spectrum` | Every count in the square family occurs at some rational offset of the same field |
 
-The rational intervals are existential except for explicit special cases. The result gives no claim about robustness to arbitrary changes of coefficients.
+The proof gives rational endpoints for each count by showing that suitable numbers exist. It doesn’t calculate all of them. The interval $[1/100,2/100]$ for four cycles is one we can write down. Only the horizontal shift varies, so the proof says nothing about changing the coefficients independently.
 
-## Review priorities
+## Where a second reading would help
 
-1. Check that the axis argument excludes all isolated crossing orbits, including a nonhyperbolic one.
-2. Check both directions of isolation transfer. A periodic orbit meeting a nearby open set need not stay in one branch. Use a short transversal as in the note. Gerko's `FourCycles/CycleIsolation.lean` handles quadratic fields specifically.
-3. Check that cutting away an outer disk keeps every selected inner disk and never creates an isolated crossing orbit.
-4. Check the source coordinates and the wall offset against `FourCycles/Shi.lean` and `FourCycles/FourLower.lean`. A swap of coordinates or a rounded power of ten changes the example.
+* Check the coordinate order against `FourCycles/Shi.lean` and `FourCycles/FourLower.lean`. Shi’s $y$ comes first. The sign of the tiny perturbation matters too.
+* In [§3 of the note](NOTE.md#3-exact-reduction-to-a-quadratic-field), check the case where a nearby periodic orbit leaves the quadrant. The definition of isolation rules out even a single visit to a sufficiently small neighborhood.
+* Compare the two cuts in §4. In one direction the separate loop enters first. In the other direction it comes last. Both arguments rely on strict containment.
+
+[Corrections and earlier references](https://github.com/Autio/reversible-quintics/issues/1) are welcome.
 
 ## Data
 
