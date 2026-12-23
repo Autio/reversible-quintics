@@ -41,3 +41,17 @@ jobs:
           set -o pipefail
           lake env lean --trust=0 Witness.lean | tee witness-report.txt
           if grep -F 'sorryAx' witness-report.txt; then exit 1; fi
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          report = Path("witness-report.txt").read_text()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name in ("example16_eq", "shi_decomposition", "example16_count", "left_injective",
+                       "shi_staircase", "shi_four_interval", "shi_intervals", "square_spectrum"):
+              tag = f"'ReversibleQuintics.{name}'"
+              if f"{tag} does not depend on any axioms" in report:
+                  continue
+              m = re.search(re.escape(tag) + r" depends on axioms:\s*\[([^\]]*)\]", report)
+              if not m or not {a.strip() for a in m[1].split(",")} <= allowed:
+                  raise SystemExit(f"Missing or unexpected axiom report for {tag}")
+          PY
